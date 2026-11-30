@@ -21,7 +21,7 @@ Consulta, tria e atualiza chamados do Movidesk da TI da ROZAC sem sair do Claude
 
 ## Instalação
 
-TODO (Fase 10): adicionar o marketplace `rzcagent` e instalar o plugin.
+TODO (Fase 10): adicionar o marketplace `rzagent` e instalar o plugin.
 
 ## Configuração
 

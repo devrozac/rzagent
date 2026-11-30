@@ -1,4 +1,4 @@
-# rzcagent
+# rzagent
 
 Marketplace de plugins de agentes da TI da ROZAC para o Claude Code.
 
@@ -14,4 +14,4 @@ Cada plugin segue o [`TEMPLATE-plano-artefatos-agentes.md`](TEMPLATE-plano-artef
 
 ## Instalação
 
-TODO (Fase 10): `claude plugin marketplace add` e `claude plugin install movidesk@rzcagent`.
+TODO (Fase 10): `claude plugin marketplace add` e `claude plugin install movidesk@rzagent`.

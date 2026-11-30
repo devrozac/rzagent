@@ -6,14 +6,14 @@
 
 | Campo | Valor | Origem |
 |---|---|---|
-| Nome | plugin `movidesk`, marketplace `rzcagent` (D1) | pedido |
+| Nome | plugin `movidesk`, marketplace `rzagent` (D1) | pedido |
 | Domínio | Service desk interno da TI da ROZAC no Movidesk | `devrzc-movidesk` v0.1.0 |
 | Objetivo | O dev consulta, tria e atualiza chamados do Movidesk sem sair do Claude Code, e transforma chamados em trabalho de desenvolvimento | pedido + v0.1.0 |
 | Problemas que resolve | (1) Hoje o dev precisa colar o texto do chamado na conversa, porque nada acessa o Movidesk. (2) Triar exige lembrar o catálogo (Serviço, Categoria, Urgência, Responsável). (3) Converter chamado em tarefa de dev (repro, esperado, sistema afetado) é feito à mão. (4) Atualizar status e registrar ação exige sair para a interface web. | inferido; **validar na baseline** |
 | Quem usa e onde | Devs da TI da ROZAC, no Claude Code | resposta da Fase 0 |
 | Sistemas externos | API REST do Movidesk (`https://api.movidesk.com/public/v1`) | v0.1.0 / plano Fase 3 |
 | Fora do escopo | Uso por agentes de suporte ou no claude.ai; automação sem humano; SLA (não está em uso); anexos; exclusão de tickets; outras APIs do Movidesk (pessoas, atividades, relatórios) | inferido; validar |
-| Destino | Novo marketplace neste repo (`rzcagent`); o `devrzc-plugins` será aposentado | resposta da Fase 0 |
+| Destino | Novo marketplace neste repo (`rzagent`); o `devrzc-plugins` será aposentado | resposta da Fase 0 |
 | Idioma do conteúdo | pt-BR; identificadores em inglês | v0.1.0 (ADR 0001) |
 | Stack para código | Python ≥ 3.10, SDK oficial `mcp`, gerenciado com `uv` | resposta da Fase 0 |
 | Modelos-alvo | `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5` | padrão; validar |
@@ -101,7 +101,7 @@ MVP: nenhum. A garantia de escrita já vem do `dry_run` mais o prompt de permiss
 ## 4. Árvore de pastas proposta
 
 ```
-rzcagent/
+rzagent/
 ├── .claude-plugin/
 │   └── marketplace.json                 # catálogo do marketplace (D1)
 ├── plugins/
@@ -141,7 +141,7 @@ rzcagent/
 
 | # | Decisão | Por quê |
 |---|---|---|
-| D1 | Marketplace `rzcagent`, plugin `movidesk`, sem prefixo `devrzc-` | Slug simples pedido pelo template; o repo novo não herda o ADR do `devrzc-plugins`. Quem tem `devrzc-movidesk` instalado reinstala |
+| D1 | Marketplace `rzagent`, plugin `movidesk`, sem prefixo `devrzc-` | Slug simples pedido pelo template; o repo novo não herda o ADR do `devrzc-plugins`. Quem tem `devrzc-movidesk` instalado reinstala. A sigla passou de `rzc` para `rz` em 2026-11-30 (antes `rzcagent`) |
 | D2 | Skill `handling-movidesk-tickets` entra se a baseline mostrar lacuna | A triagem depende do catálogo da ROZAC, que o modelo não conhece |
 | D3 | Token pessoal de cada dev | As ações escritas aparecem em nome do dono do token; token de serviço perde a autoria |
 | D4 | `uv` é pré-requisito na máquina do dev | Resolve Python e dependências sozinho. Bundle `.mcpb` fica no backlog |
