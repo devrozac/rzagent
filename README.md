@@ -34,6 +34,7 @@ RZ é a sigla da ROZAC: o Z atravessa a moldura, como o nome no logo original. O
 | `rzagent-logo-light.svg` | Logo por extenso em fundo claro |
 | `rzagent-logo-mono.svg` | Logo monocromático (claro), para fundo escuro |
 | `rzagent-symbol.svg` | Símbolo, em fundo escuro |
+| `rzagent-app-icon.svg` | Ícone de app/avatar (símbolo em quadrado preto arredondado); origem do `icon.png` dos plugins, renderizado em 512 px |
 | `rzagent-symbol-72.svg` · `-36` · `-18` | Símbolo com traço reforçado para avatar, ícone e favicon nesses tamanhos (px) |
 
 Cores: fundo `#0A0A0B`, texto `#F4F4F5`, destaque `#2EE6C5` (em fundo claro, `#0A8F7A`).
