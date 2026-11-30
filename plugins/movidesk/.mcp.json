@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "movidesk": {
+      "command": "uv",
+      "args": ["run", "--quiet", "--project", "${CLAUDE_PLUGIN_ROOT}/mcp/movidesk-server", "movidesk-server"],
+      "env": {
+        "UV_PROJECT_ENVIRONMENT": "${CLAUDE_PLUGIN_DATA}/venv",
+        "MOVIDESK_API_TOKEN": "${user_config.api_token}",
+        "MOVIDESK_AGENT_EMAIL": "${user_config.agent_email}"
+      }
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "name": "movidesk",
+  "version": "0.1.0",
+  "description": "Consulta, tria e atualiza chamados do Movidesk da ROZAC sem sair do Claude Code, e transforma chamados em trabalho de desenvolvimento.",
+  "author": {
+    "name": "Leonardo Belloni"
+  },
+  "license": "UNLICENSED",
+  "keywords": ["movidesk", "helpdesk", "chamados", "tickets", "service-desk", "mcp"],
+  "userConfig": {
+    "api_token": {
+      "type": "string",
+      "title": "Token da API do Movidesk",
+      "description": "Token pessoal gerado no Movidesk. As ações registradas aparecem em seu nome.",
+      "sensitive": true
+    },
+    "agent_email": {
+      "type": "string",
+      "title": "Seu e-mail no Movidesk",
+      "description": "Usado no filtro de chamados atribuídos a você.",
+      "default": ""
+    }
+  },
+  "network": {
+    "hosts": ["api.movidesk.com"]
+  }
+}

@@ -1,7 +1,6 @@
 # DESIGN — plugin `movidesk`
 
 > Fase 0 do `TEMPLATE-plano-artefatos-agentes.md`. Status: **aprovado em 2026-11-30 (Checkpoint 0)**.
-> Este arquivo vai para `plugins/movidesk/DESIGN.md` na Fase 2 (scaffold).
 
 ## 1. Briefing
 

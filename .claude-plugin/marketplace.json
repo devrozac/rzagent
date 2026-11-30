@@ -1,0 +1,15 @@
+{
+  "name": "rzcagent",
+  "description": "Plugins de agentes da TI da ROZAC para o Claude Code.",
+  "owner": {
+    "name": "TI ROZAC"
+  },
+  "plugins": [
+    {
+      "name": "movidesk",
+      "source": "./plugins/movidesk",
+      "description": "Consulta, tria e atualiza chamados do Movidesk da ROZAC sem sair do Claude Code.",
+      "version": "0.1.0"
+    }
+  ]
+}

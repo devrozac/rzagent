@@ -1,6 +1,6 @@
 # Baseline — plugin `movidesk`
 
-> Fase 1 do template. Status: **aguardando revisão (Checkpoint 1)**.
+> Fase 1 do template. Status: **aprovado em 2026-11-30 (Checkpoint 1)**, com B1–B3 conforme a recomendação.
 
 ## Como foi medido
 
@@ -87,7 +87,7 @@ Nenhum cenário mostrou lacuna que os justifique → continuam no backlog.
 | `/movidesk:ticket-to-dev` | MVP | **MVP enxuto** (B1) |
 | Subagente, hooks, outros workflows | backlog | backlog |
 
-## Decisões para o Checkpoint 1
+## Decisões (aprovadas no Checkpoint 1, 2026-11-30)
 
 | # | Decisão | Recomendação |
 |---|---|---|
