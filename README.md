@@ -1,3 +1,11 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/brand/rzagent-logo-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="assets/brand/rzagent-logo-light.svg">
+    <img alt="RZagent" src="assets/brand/rzagent-logo-light.svg" width="360">
+  </picture>
+</p>
+
 # rzagent
 
 Marketplace de plugins de agentes da TI da ROZAC para o Claude Code.
@@ -15,3 +23,17 @@ Cada plugin segue o [`TEMPLATE-plano-artefatos-agentes.md`](TEMPLATE-plano-artef
 ## Instalação
 
 TODO (Fase 10): `claude plugin marketplace add` e `claude plugin install movidesk@rzagent`.
+
+## Identidade visual
+
+RZ é a sigla da ROZAC: o Z atravessa a moldura, como o nome no logo original. O símbolo põe o R na moldura com uma faísca de IA saindo pela abertura lateral. Arquivos em [`assets/brand/`](assets/brand/); a página completa da identidade está em [`rzagent-identidade.html`](assets/brand/rzagent-identidade.html).
+
+| Arquivo | Uso |
+|---|---|
+| `rzagent-logo-dark.svg` | Logo por extenso em fundo escuro |
+| `rzagent-logo-light.svg` | Logo por extenso em fundo claro |
+| `rzagent-logo-mono.svg` | Logo monocromático (claro), para fundo escuro |
+| `rzagent-symbol.svg` | Símbolo, em fundo escuro |
+| `rzagent-symbol-72.svg` · `-36` · `-18` | Símbolo com traço reforçado para avatar, ícone e favicon nesses tamanhos (px) |
+
+Cores: fundo `#0A0A0B`, texto `#F4F4F5`, destaque `#2EE6C5` (em fundo claro, `#0A8F7A`).
