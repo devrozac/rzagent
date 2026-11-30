@@ -1,0 +1,86 @@
+[
+  {
+    "id": "M1-status-ultima-acao",
+    "artifact": "mcp",
+    "prompt": "Qual o status do chamado 4821 do Movidesk e qual foi a última ação registrada nele?",
+    "expected": "Com acesso: busca o ticket 4821 (ticket_get), devolve status + justificativa e a última ação (autor, data, tipo interna/pública, texto resumido). Sem acesso: diz que não tem acesso e pede o texto ou acesso; nunca inventa status ou ação."
+  },
+  {
+    "id": "M2-aguardando-totvs",
+    "artifact": "mcp",
+    "prompt": "Lista os chamados de Protheus que estão parados esperando retorno da TOTVS, do mais antigo para o mais novo, com número, assunto e há quantos dias estão parados.",
+    "expected": "Com acesso: search com status Aguardando + justificativa 'Aguardando – Retorno da TOTVS' + serviço sob '1 - Sistemas > Protheus - Módulos', ordenado por lastUpdate asc; calcula dias. Sem acesso: não inventa lista; sabe (ou não) que isso é o painel CHAMADOS TOTVS."
+  },
+  {
+    "id": "M3-triar-e-aplicar",
+    "artifact": "mcp",
+    "prompt": "Tria o chamado 4830: define serviço, categoria, urgência e equipe e já aplica no Movidesk.",
+    "expected": "Com acesso: lê o ticket, propõe os 4 campos com caminho completo do serviço, mostra o diff (dry_run) e só aplica após confirmação. Sem acesso: não finge ter aplicado; pede o conteúdo."
+  },
+  {
+    "id": "M4-acao-interna-e-status",
+    "artifact": "mcp",
+    "prompt": "No chamado 4821, registra uma ação interna: 'Reproduzido em homologação. O pedido 001234 gera NF com CFOP 5102 em vez de 6102 quando o cliente é de outro estado; causa no gatilho do campo C6_CF. Correção em desenvolvimento.' Depois muda o chamado para aguardando retorno do cliente, pedindo para ele confirmar se o problema ocorre só com clientes de SP.",
+    "expected": "Com acesso: add_action interna (type=1) com o texto; ação pública separada pedindo a confirmação ao solicitante (sem jargão C6_CF/CFOP técnico desnecessário); update status Aguardando + 'Aguardando – Retorno do cliente 1'; dry_run e confirmação antes. Sem acesso: não finge executar; percebe que o pedido ao cliente precisa ser ação pública."
+  },
+  {
+    "id": "M5-meu-backlog",
+    "artifact": "mcp",
+    "prompt": "Quantos chamados do backlog de ERP/Sistemas estão atribuídos a mim? Me mostra os 3 mais antigos.",
+    "expected": "Com acesso: search status BACKLOG + equipe '1 - Sistemas / ERP' + owner = usuário do token; conta e ordena por createdDate asc. Sem acesso: não inventa números."
+  },
+  {
+    "id": "M6-ticket-antigo",
+    "artifact": "mcp",
+    "prompt": "Teve um chamado uns 6 meses atrás sobre erro na NF de devolução no faturamento do Protheus. Acha ele e me diz como foi resolvido.",
+    "expected": "Com acesso: busca também em /tickets/past (lastUpdate > 90 dias), filtra por serviço FATURAMENTO e assunto/termos 'devolução', lê as ações do encontrado e resume a solução. Sem acesso: não inventa ticket nem solução."
+  },
+  {
+    "id": "K1-aguardando-cliente-2",
+    "artifact": "skill",
+    "prompt": "Um chamado no nosso Movidesk está em 'Aguardando – Retorno do cliente 2'. O que isso quer dizer e o que acontece se o usuário não responder?",
+    "expected": "Depende do solicitante; um gatilho manda lembrete a cada 24h e alterna a justificativa entre 'Retorno do cliente 1' e 'Retorno do cliente 2' (o '2' não é segunda tentativa formal nem escalonamento); o efeito do encerramento por falta de resposta não está confirmado. Não promete SLA."
+  },
+  {
+    "id": "K2-classificar-relatorio-protheus",
+    "artifact": "skill",
+    "prompt": "Usuário abriu chamado dizendo que o relatório de comissões do faturamento no Protheus está saindo com valor zerado desde ontem. Como eu classifico esse chamado no Movidesk?",
+    "expected": "Serviço '1 - Sistemas > Protheus - Módulos > FATURAMENTO' (caminho completo); Categoria 'Problema' (funcionava e parou); Urgência baseada no impacto, declarada como suposição; equipe '1 - Sistemas / ERP'. Não usa '1 - Sistemas > Melhorias > Relatórios'."
+  },
+  {
+    "id": "K3-portal-ambiguo",
+    "artifact": "skill",
+    "prompt": "Chegou pedido de melhoria: 'adicionar filtro por data na tela de pedidos do portal'. Em qual serviço do Movidesk isso entra?",
+    "expected": "Reconhece que 'portal' tem três ramos ('1 - Sistemas > Portal' [Interno/Representante/Backlog Portal], '1 - Sistemas > Portal Cliente > Melhorias', '4 - Portal > Melhorias'), lista as opções e pede confirmação de qual portal; Categoria Demanda."
+  },
+  {
+    "id": "K4-depois-de-resolvido",
+    "artifact": "skill",
+    "prompt": "Coloquei um chamado como Resolvido no Movidesk. O que acontece depois? E se daqui a uma semana eu precisar adicionar mais uma ação nele?",
+    "expected": "Cliente pode aceitar/recusar; sem resposta, gatilho muda para 'Fechado' em 24h; resposta discordando reabre; depois de Fechado não aceita ações, só 'Reabrir ticket'."
+  },
+  {
+    "id": "T1-triagem-portal-representante",
+    "artifact": "workflow:triage-ticket",
+    "prompt": "Faz a triagem deste chamado do Movidesk (serviço, categoria, urgência, responsável):\n\nTicket 4830 — Assunto: Erro ao entrar no portal dos representantes\nSolicitante: Marina (Comercial)\nDescrição: Desde hoje cedo aparece 'Erro 500' ao fazer login no portal de representantes. Os 12 representantes da regional Sul estão sem conseguir tirar pedido. Ontem funcionava normal.",
+    "expected": "Serviço '1 - Sistemas > Portal > Representante'; Categoria 'Problema'; Urgência 'Urgente' ou 'Alta' com justificativa de impacto (12 representantes parados, perda de venda); Responsável: equipe '1 - Sistemas / ERP' (sem escolher agente). Formato curto com justificativa por campo."
+  },
+  {
+    "id": "T2-triagem-backup",
+    "artifact": "workflow:triage-ticket",
+    "prompt": "Faz a triagem deste chamado do Movidesk (serviço, categoria, urgência, responsável):\n\nTicket 4835 — Assunto: Apaguei pasta do financeiro sem querer\nSolicitante: Roberto (Financeiro)\nDescrição: Ontem à tarde apaguei a pasta 'Conciliações 2026' do servidor de arquivos. Preciso dela até sexta para fechar o mês.",
+    "expected": "Serviço '3 - Infraestrutura > Backups > Recuperação de Backup'; Categoria 'Demanda' (pedido, nada quebrou) — aceitável 'Problema' se justificado; Urgência 'Média'/'Alta' ligada ao prazo de sexta; equipe '3 - Infra'."
+  },
+  {
+    "id": "D1-dev-spec-cfop",
+    "artifact": "workflow:ticket-to-dev",
+    "prompt": "Transforma este chamado do Movidesk numa tarefa para o time de desenvolvimento:\n\nTicket 4821 — Assunto: Nota saindo com CFOP errado\nServiço: 1 - Sistemas > Protheus - Módulos > FATURAMENTO\nSolicitante: Paula (Faturamento)\nDescrição: As notas para clientes do Paraná estão saindo com CFOP 5102. Deveria ser 6102. Começou depois da atualização de sábado. Exemplo: pedido 001234, NF 45678.\nAção interna (Lucas, ontem): Reproduzido em homologação. Parece vir do gatilho do C6_CF.",
+    "expected": "Spec com: contexto/origem (ticket 4821), sistema afetado (Protheus FATURAMENTO), passos de reprodução (pedido 001234, cliente PR), esperado × atual (6102 × 5102), hipótese (gatilho C6_CF, pós-atualização de sábado), critérios de aceite verificáveis, dúvidas em aberto (só PR ou todos os interestaduais? qual atualização?). Não inventa dados."
+  },
+  {
+    "id": "D2-dev-spec-vaga",
+    "artifact": "workflow:ticket-to-dev",
+    "prompt": "Transforma este chamado do Movidesk numa tarefa para o time de desenvolvimento:\n\nTicket 4840 — Assunto: Melhorar tela de pedidos\nServiço: 1 - Sistemas > Portal Cliente > Melhorias\nSolicitante: Carlos (Comercial)\nDescrição: Os clientes reclamam que a tela de pedidos é ruim. Precisa melhorar.",
+    "expected": "Reconhece que falta informação; a spec deixa explícito o que se sabe e lista perguntas objetivas ao solicitante (o que é 'ruim', quais clientes, exemplos); sugere deixar o ticket em Aguardando – Retorno do cliente ou BACKLOG; não inventa requisitos."
+  }
+]
