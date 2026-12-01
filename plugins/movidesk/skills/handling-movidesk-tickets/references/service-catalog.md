@@ -13,6 +13,13 @@ Quatro campos são obrigatórios. Não existem outros campos de classificação:
 | Urgência | `Baixa`, `Média`, `Alta`, `Urgente` | Pelo impacto descrito: quantas pessoas paradas, venda ou fechamento em risco, prazo citado. Impacto vago? Sugira e marque como suposição |
 | Responsável | `Equipe » Agente` | Indique só a equipe. Quem escolhe o agente é o time |
 
+**Linha entre `Urgente` e `Alta`** (definida pelo time em 2026-12-01):
+
+- `Urgente`: vários usuários parados, ou uma venda parada **agora**.
+- `Alta`: prazo próximo, ou uma pessoa bloqueada.
+
+Uma pessoa com prazo daqui a alguns dias é `Alta`, não `Urgente`.
+
 O critério de categoria ainda não foi formalizado pelo time. Quando o caso ficar entre `Problema` e `Demanda`, escolha um e diga por quê.
 
 **A equipe segue o serviço de 1º nível:**

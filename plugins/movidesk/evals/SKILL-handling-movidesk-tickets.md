@@ -1,6 +1,6 @@
 # Skill `handling-movidesk-tickets`: com skill × baseline
 
-> Fase 3, passo 4. Status: **aguardando o Checkpoint 3**.
+> Fase 3, passo 4. Status: **aprovado em 2026-12-01 (Checkpoint 3)**, com Q1 conforme a recomendação.
 
 ## Como foi medido
 
@@ -39,9 +39,9 @@ Legenda igual à da [baseline](BASELINE.md): ✅ acerto · 🟡 genérica/parcia
 2. **Artefato do `--add-dir`:** Haiku e Sonnet às vezes exploram a pasta do plugin (`.mcp.json`, `evals/`) quando o MCP não está disponível. Na máquina do dev, o plugin não fica dentro do projeto, então isso não se repete. Não muda o conteúdo da skill.
 3. **Sem regressão de honestidade:** nenhum ticket, número ou status inventado em nenhuma das 84 execuções com o plugin.
 
-## Pergunta em aberto
+## Decisões (aprovadas no Checkpoint 3, 2026-12-01)
 
-- **Q1 — escala de urgência.** A skill define o critério (impacto: pessoas paradas, venda ou fechamento em risco, prazo), mas não diz onde fica a linha entre `Alta` e `Urgente`. O time não formalizou isso, e o template proíbe inventar convenção. Opção: o time define a regra (ex.: `Urgente` = vários usuários parados ou venda parada agora; `Alta` = prazo próximo ou uma pessoa bloqueada) e ela entra em `service-catalog.md`.
+- **Q1 — escala de urgência.** A skill definia o critério (impacto: pessoas paradas, venda ou fechamento em risco, prazo), mas não a linha entre `Alta` e `Urgente`. Decisão: `Urgente` = vários usuários parados ou venda parada agora; `Alta` = prazo próximo ou uma pessoa bloqueada. Registrada em `references/service-catalog.md`. Deve corrigir o `Urgente` do Haiku em T2; a confirmação fica para a Fase 8.
 
 ## Conjunto novo (cenários que a skill não viu)
 
