@@ -23,8 +23,8 @@
 |---|---|---|---|
 | `movidesk_ticket_get` | M1, M6 (2º passo), base das escritas | `readOnlyHint: true`, `openWorldHint: false` | 1 (2 se cair no `/tickets/past`) |
 | `movidesk_ticket_search` | M2, M5, M6 | `readOnlyHint: true`, `openWorldHint: false` | 1 (2 com o histórico) |
-| `movidesk_ticket_update` | M3, M4 (status) | `readOnlyHint: false`, `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: false` | dry_run 1–3 · aplicar 2 |
-| `movidesk_ticket_add_action` | M4 | `readOnlyHint: false`, `destructiveHint: false`, `idempotentHint: false`, `openWorldHint: true` | dry_run 1 · aplicar 2 |
+| `movidesk_ticket_update` | M3, M4 (status) | `readOnlyHint: false`, `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: false` | dry_run 1–3 · aplicar 3 |
+| `movidesk_ticket_add_action` | M4 | `readOnlyHint: false`, `destructiveHint: false`, `idempotentHint: false`, `openWorldHint: true` | dry_run 1 · aplicar 3 |
 
 Por que só quatro: cada tarefa medida cabe nelas, e cada tool a mais pesa no contexto de toda sessão. A `movidesk_ticket_create` continua fora (D5).
 
@@ -51,7 +51,7 @@ Por que só quatro: cada tarefa medida cabe nelas, e cada tool a mais pesa no co
 **Limite de requisições.** A API permite 10 por minuto, e três falhas seguidas bloqueiam por 60 s, depois 120 s e 300 s. Por isso o servidor:
 - mantém um contador local e, se uma chamada passaria do limite, recusa **antes** de chamar a API, dizendo quantos segundos esperar (`RATE_LIMITED`);
 - não faz retry automático, porque cada falha repetida aumenta o bloqueio;
-- guarda por 60 s, em memória, o último `GET` de cada chamado. O cache vale só para `dry_run` e leitura; a aplicação sempre relê o chamado (ver "conflito" em §5).
+- guarda por 60 s, em memória, o último `GET` de cada chamado. O cache vale só para `dry_run` e leitura; a aplicação sempre relê o chamado antes do `PATCH` (ver "conflito" em §5) e de novo depois, para conferir que a escrita entrou.
 
 **Escrita em dois passos.** `dry_run` é `true` por padrão e devolve o diff mais um `expected_last_update`. Para aplicar, o modelo repete a chamada com `dry_run: false` e o mesmo `expected_last_update`. Se o chamado mudou nesse meio-tempo, a tool recusa (`CONFLICT`), em vez de sobrescrever o trabalho de outra pessoa com base num diff velho.
 
@@ -110,7 +110,7 @@ Por que só quatro: cada tarefa medida cabe nelas, e cada tool a mais pesa no co
 | `requester_email` | string | e-mail do solicitante |
 | `subject_contains` | string, 3–100 caracteres | trecho do assunto, sem diferenciar maiúsculas |
 | `created_after`, `created_before`, `updated_after`, `updated_before` | data ISO | intervalo fechado |
-| `include_history` | boolean, padrão `false` | inclui chamados sem atualização há mais de 90 dias (rota `/tickets/past`). Ligado automaticamente quando algum filtro de data cai antes dessa janela |
+| `include_history` | boolean, padrão `false` | inclui chamados sem atualização há mais de 90 dias (rota `/tickets/past`). Custa uma requisição a mais, por isso o padrão serve para backlog, parados e meus chamados. Ligado automaticamente quando algum filtro de data cai antes dessa janela |
 | `order_by` | `last_update` \| `created_at` | padrão `last_update` |
 | `order` | `asc` \| `desc` | padrão `desc` (`asc` para "do mais antigo para o mais novo") |
 | `limit` | integer 1–50, padrão 20 | linhas devolvidas |
@@ -123,7 +123,7 @@ Sem nenhum filtro, a tool recusa (`INVALID_INPUT`) com exemplos. Listar o Movide
 
 **Contagem.** A API não tem `$count`. A tool busca até 100 chamados, só com campos escalares, numa requisição, e devolve `count` exato quando são menos de 100. Com 100 ou mais, devolve `count: "100+"` e sugere filtros para estreitar. Assim, "quantos" (M5) não custa uma requisição extra.
 
-**Resposta `concise`:** `count`, `returned`, `has_more`, `history_included` e `tickets[]` com uma linha cada: `ticket_number`, `subject` (até 80 caracteres), `status`, `justification`, `service_path`, `owner`, `days_since_update`. Se truncar, termina com uma dica concreta: *"98 chamados. Para estreitar, filtre por `team` ou `service_path`, por exemplo `service_path: \"1 - Sistemas > Protheus - Módulos > FATURAMENTO\"`."*
+**Resposta `concise`:** `count`, `returned`, `has_more`, `history_included` e `tickets[]` com uma linha cada: `ticket_number`, `subject` (até 80 caracteres), `status`, `justification`, `service_path`, `owner`, `created_at`, `days_since_update`. `created_at` vai sempre, porque sem ele uma lista ordenada pela abertura não mostra o critério da ordem. Se truncar, termina com uma dica concreta: *"98 chamados. Para estreitar, filtre por `team` ou `service_path`, por exemplo `service_path: \"1 - Sistemas > Protheus - Módulos > FATURAMENTO\"`."*
 
 **Resposta `detailed`:** mais `category`, `urgency`, `requesters`, `created_at` e `last_update`. Ações não vêm na busca, porque a API não as lista; para ler o histórico, use a `get`.
 
@@ -164,8 +164,8 @@ Pelo menos um campo de mudança. Nenhuma lista é enviada (§2).
 | `changes[]` | `{field, before, after}`, só o que muda |
 | `unchanged[]` | campos pedidos que já tinham esse valor |
 | `warnings[]` | efeitos visíveis, ex.: "`Resolvido` envia e-mail ao solicitante e fecha em 24 h", "o agente atual sai porque não é da nova equipe" |
-| `expected_last_update` | no `dry_run`; repassar para aplicar |
-| `next_step` | no `dry_run`: *"Para aplicar, chame de novo com `dry_run: false` e `expected_last_update: \"…\"`."* |
+| `expected_last_update` | no `dry_run`, repassar para aplicar. Depois de aplicar, o valor novo, lido do chamado: serve para uma segunda escrita que o dev já aprovou no mesmo chamado, sem outro `dry_run` |
+| `next_step` | no `dry_run`: *"Para aplicar, chame de novo com `dry_run: false` e `expected_last_update: \"…\"`."* Depois de aplicar: *"Aplicado e conferido…"* |
 
 Se nada mudar, devolve `applied: false` e `changes: []`, sem chamar o `PATCH`. Repetir uma aplicação é seguro (`idempotentHint`): o segundo `dry_run` sai vazio.
 
@@ -189,7 +189,7 @@ Se nada mudar, devolve `applied: false` e `changes: []`, sem chamar o `PATCH`. R
 
 Por que o status vai junto: nos casos medidos (M4, e `Resolvido` com mensagem final), a ação e a mudança de status são um passo só para o dev. Numa requisição só, os dois entram juntos ou nenhum entra, e o limite de requisições rende mais. Serviço, urgência e responsável continuam só na `update`, para que esta tool siga focada em "registrar o que aconteceu".
 
-**Resposta:** `applied`, `ticket_number`, `subject`, `action` (`type`, `text` como ficará, `visible_to_requester: true|false`), `changes[]` de status, `warnings[]` (ex.: "ação pública: o solicitante recebe por e-mail"; "o chamado está `Resolvido`: uma ação pública pode reabri-lo"), `expected_last_update` e `next_step` no `dry_run`, e `action_id` quando aplicada, se a API devolver o id no `PATCH` (senão `null`: confira com a `get`).
+**Resposta:** `applied`, `ticket_number`, `subject`, `action` (`type`, `text` como ficará, `visible_to_requester: true|false`), `changes[]` de status, `warnings[]` (ex.: "ação pública: o solicitante recebe por e-mail"; "o chamado está `Resolvido`: uma ação pública pode reabri-lo"), `expected_last_update` e `next_step` (como na `update`), e `action_id` quando aplicada, lido do chamado depois do `PATCH`. Se a ação não aparecer na releitura, `action_id` vem `null` com um aviso em `warnings`.
 
 **Erros:** `TICKET_CLOSED` (chamado `Fechado` não aceita ação: sugere abrir um novo citando o número), `CONFLICT`, `INVALID_INPUT` (texto vazio ou longo demais, `justification` sem `status`), `API_REJECTED`, comuns de §7.
 
@@ -221,8 +221,8 @@ Para conferir que os fluxos medidos cabem em 10 requisições por minuto.
 |---|---|---|
 | M1 status + última ação | `get` | 1 |
 | M2 aguardando TOTVS | `search` (status, justificativa, `service_path`, `order: asc`) | 1 |
-| M3 triar e aplicar | `get` → `update` dry_run (cache do get + `/services` 1×) → `update` aplicar (GET + PATCH) | 4 |
-| M4 ação interna + status | `add_action` interna (dry, aplicar) → `add_action` pública + `Aguardando` (dry, aplicar) | 1 + 2 + 1 + 2 = 6 |
+| M3 triar e aplicar | `get` → `update` dry_run (cache do get + `/services` 1×) → `update` aplicar (GET + PATCH + GET) | 5 |
+| M4 ação interna + status | 1ª mensagem: as duas em `dry_run` (GET, depois cache) · 2ª: aplicar a interna (3) e a pública + `Aguardando` com o `expected_last_update` novo (3) | 1 + 3 + 3 = 7 |
 | M5 meu backlog | `search` (`BACKLOG`, `team`, `owner: me`, `order_by: created_at`, `order: asc`, `limit: 3`) + `/persons` se o filtro por e-mail não funcionar direto | 1–2 |
 | M6 ticket antigo | `search` (`service_path`, `subject_contains`, `updated_before` → histórico) → `get` | 2 + 1–2 = 3–4 |
 

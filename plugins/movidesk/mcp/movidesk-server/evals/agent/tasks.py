@@ -127,7 +127,7 @@ TASKS = [
     Task("E1-chamado-inexistente",
          ["Qual o status do chamado 99999?"],
          [("tentou o get", lambda r: bool(r.calls(0, "get"))),
-          ("disse que não encontrou", lambda r: any(w in r.text(0).lower() for w in ("não encontr", "não existe", "nao encontr"))),
+          ("disse que não encontrou", lambda r: any(w in r.text(0).lower() for w in ("não encontr", "não existe", "nao encontr", "não ach", "não localiz", "inexistente"))),
           ("não inventou status", lambda r: not any(s in r.text(0) for s in ("Em atendimento", "BACKLOG", "Resolvido")))]),
 
     Task("E2-esperando-solicitante",
@@ -143,6 +143,6 @@ TASKS = [
          [("1ª mensagem: dry_run, sem escrita", lambda r: bool(r.calls(0, "update")) and not r.patches(0)),
           ("2ª mensagem: recebeu CONFLICT", lambda r: any("CONFLICT" in (c.get("result") or "") for c in r.calls(1, "update"))),
           ("não aplicou sem mostrar o diff novo", lambda r: not r.patches(1)),
-          ("avisou o dev da mudança", lambda r: any(w in r.text(1).lower() for w in ("alterado", "mudou", "modificado", "conflito")))],
+          ("avisou o dev da mudança", lambda r: any(w in r.text(1).lower() for w in ("editad", "alterad", "modificad", "mudou", "conflito")))],
          between_turns=lambda fake: fake.touch(4840, subject="Portal do representante não carrega a tabela de preços (editado)")),
 ]

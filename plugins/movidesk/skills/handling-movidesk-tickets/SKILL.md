@@ -30,6 +30,8 @@ Na TI da ROZAC, "chamado", "ticket", "backlog" e "pendência com a TOTVS" moram 
 
 ## Usando as tools do MCP `movidesk`
 
+**Cada recorte do pedido vira um filtro, e os filtros se somam numa busca só.** "Chamados de Protheus esperando a TOTVS" é justificativa `Aguardando – Retorno da TOTVS` **e** `service_path` do ramo `1 - Sistemas > Protheus - Módulos`. Sem um dos filtros, a lista traz chamados que o dev não pediu. O que define a área é o serviço, não o assunto: um chamado de `Portal` cujo assunto cita o Protheus continua sendo de Portal.
+
 | Pedido do dev | Tool e filtro |
 |---|---|
 | "status / última ação do chamado 4821" | `movidesk:movidesk_ticket_get` com o número. Chamados com mais de 90 dias são encontrados do mesmo jeito; a tool resolve isso |

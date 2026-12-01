@@ -33,6 +33,27 @@ async def _load(rt: Runtime, ticket_number: int, dry_run: bool, expected_last_up
     return ticket, route
 
 
+async def _after_apply(rt: Runtime, ticket_number: int, out: WriteOut, *, before_action_ids: set) -> None:
+    """Relê o chamado depois do PATCH: confirma que a escrita entrou e devolve o `expected_last_update`
+    novo, para que uma segunda escrita já aprovada no mesmo chamado não precise de outro dry_run."""
+    out.applied = True
+    rt.forget(ticket_number)
+    try:
+        ticket, _ = await rt.ticket(ticket_number, fresh=True)
+    except MovideskError as exc:
+        out.warnings.append(f"Aplicado, mas não consegui reler o chamado para conferir ({exc.code}).")
+        return
+    out.expected_last_update = ticket.get("lastUpdate")
+    out.next_step = ("Aplicado e conferido. Se o dev já aprovou outra escrita neste chamado, use "
+                     f'expected_last_update: "{out.expected_last_update}".')
+    if out.action is not None:
+        new_ids = [int(a["id"]) for a in ticket.get("actions") or [] if a.get("id") and a.get("id") not in before_action_ids]
+        if new_ids:
+            out.action_id = max(new_ids)
+        else:
+            out.warnings.append("A ação não apareceu no chamado ao reler. Confira com movidesk_ticket_get.")
+
+
 def _status_changes(ticket: dict[str, Any], status: str | None, justification: str | None,
                     body: dict[str, Any], changes: list[Change], unchanged: list[str], warnings: list[str]) -> None:
     if justification is not None and status is None:
@@ -99,8 +120,7 @@ async def ticket_update(
         out.next_step = _next_step(out.expected_last_update or "")
         return out
     await rt.client.patch_ticket(ticket_number, body)
-    rt.forget(ticket_number)
-    out.applied = True
+    await _after_apply(rt, ticket_number, out, before_action_ids=set())
     return out
 
 
@@ -182,11 +202,7 @@ async def ticket_add_action(
         out.expected_last_update = ticket.get("lastUpdate")
         out.next_step = _next_step(out.expected_last_update or "")
         return out
-    result = await rt.client.patch_ticket(ticket_number, body)
-    rt.forget(ticket_number)
-    out.applied = True
-    if isinstance(result, dict):
-        new_actions = [a for a in result.get("actions") or [] if a.get("id")]
-        if new_actions:
-            out.action_id = max(int(a["id"]) for a in new_actions)
+    before_ids = {a.get("id") for a in ticket.get("actions") or []}
+    await rt.client.patch_ticket(ticket_number, body)
+    await _after_apply(rt, ticket_number, out, before_action_ids=before_ids)
     return out

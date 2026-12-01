@@ -91,7 +91,7 @@ def claude_turn(model: str, prompt: str, cfg_path: str, cwd: str, session: str |
 def run_task(model_key: str, task: Task, run_idx: int, out_dir: Path) -> dict:
     fake = FakeMovidesk()
     try:
-        with tempfile.TemporaryDirectory(prefix="mvd-agent-") as cwd:
+        with tempfile.TemporaryDirectory(prefix="mvd-agent-", ignore_cleanup_errors=True) as cwd:
             cfg = Path(cwd) / "mcp.json"
             cfg.write_text(mcp_config(fake.base_url), encoding="utf-8")
             turns, session = [], None

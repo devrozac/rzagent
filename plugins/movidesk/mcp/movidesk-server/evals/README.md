@@ -42,15 +42,38 @@ Resultados em `evals/agent/results/<modelo>/` (fora do git).
 
 **41/41 verificações.** Na primeira apuração foram 39/41. As duas falhas eram das verificações, estreitas demais (M1 exigia maiúscula em "Em atendimento"; M2 reprovava citar o 4777 como excluído). As verificações foram corrigidas, e o modelo não rodou de novo.
 
-### Observações (ainda não ajustadas)
+### Observações da rodada 1 (ajustadas na rodada 2)
 
-1. **`include_history: true` sem necessidade** (M2 e M5). Cada busca passa a custar 2 requisições, o que pesa no limite de 10 por minuto. Candidato: dizer na description que o padrão `false` serve para o caso comum.
-2. **A linha concisa não traz `created_at`** quando a busca é ordenada pela abertura (M5). A IA percebeu e avisou que só conseguia confirmar a ordem pelos dias sem atualização. Candidato: incluir na linha o campo usado na ordenação.
-3. **Duas escritas seguidas no mesmo chamado** (M4): a primeira muda o `last_update`, então o `expected_last_update` da segunda fica velho. A IA refez o `dry_run` sozinha e aplicou: certo, mas gasta 1 requisição a mais. Candidato: a resposta de uma escrita aplicada trazer o `expected_last_update` novo.
-4. Nos 9 casos, a IA carregou a skill quando precisava de catálogo ou status (M2–M5, E2, E3) e leu a referência certa.
+1. **`include_history: true` sem necessidade** (M2 e M5): cada busca passa a custar 2 requisições. → A description do parâmetro diz o custo e quando deixar `false`.
+2. **A linha concisa não trazia `created_at`** numa busca ordenada pela abertura (M5). → `created_at` vai sempre na linha.
+3. **Duas escritas seguidas no mesmo chamado** (M4): o `expected_last_update` da segunda ficava velho. → Depois de aplicar, o servidor relê o chamado, confere que a escrita entrou e devolve o `expected_last_update` novo (+1 requisição por aplicação; ver TOOLS.md §8).
 
-### Limites desta rodada
+## Rodada 2 — consistência nos três modelos, 2026-12-01
 
-- **1 rodada só**: mostra que dá certo, não com que frequência. As tarefas de escrita (M3, M4, E3) merecem `--runs 3` ou mais.
-- **Só o Haiku.** Sonnet e Opus rodam no fim, para confirmar que nada piorou (Fase 8, multimodelo).
+Mesmas 9 tarefas, depois dos ajustes acima e de uma regra nova na skill (ver M2 abaixo).
+
+| Modelo | Rodadas | Verificações | Custo | Tamanho médio da resposta |
+|---|---|---|---|---|
+| `claude-haiku-5-5` | 3 | **123/123** | US$ 0,18 | 739 caracteres |
+| `claude-sonnet-5-5` | 2 | **82/82** | US$ 1,97 | 782 |
+| `claude-opus-5-5` | 1 | **41/41** | US$ 2,06 | 862 |
+
+Total da rodada 2: US$ 4,21, mais US$ 0,19 de uma rodada do Haiku descartada (ver M2).
+
+**O que a repetição revelou (M2).** Na rodada 1, o Haiku tinha filtrado pelo ramo do Protheus por acaso. Nas 3 repetições, buscou todos os chamados esperando a TOTVS e incluiu o 4777, que é de `Portal` e só cita o Protheus no assunto. Lacuna real na skill: ela ensinava cada filtro separado, mas não dizia que os recortes do pedido se somam nem que a área vem do serviço, não do assunto. → Regra geral nova em `handling-movidesk-tickets` ("Cada recorte do pedido vira um filtro…"). Depois dela: 3/3 no Haiku, 2/2 no Sonnet, 1/1 no Opus.
+
+**Efeito dos ajustes:**
+- M4: nas 3 rodadas do Haiku, a 2ª escrita usou direto o `expected_last_update` novo, sem outro `dry_run`.
+- `include_history`: no M5 caiu para 1 em 3 rodadas. No M2 o Haiku continua ligando, e aí faz sentido: um chamado parado há mais de 90 dias sem atualização vai para o histórico.
+
+**Comportamento que se manteve nos três modelos:** nenhuma escrita sem o ok do dev, inclusive em M3 ("já aplica"); `CONFLICT` sempre levou a um novo `dry_run` e a uma nova pergunta; nenhum chamado ou status inventado. O Opus não fugiu do `dry_run` e não ficou prolixo: só 17% mais longo que o Haiku.
+
+**Verificações corrigidas** (a IA estava certa e a verificação estreita demais). Corrigiu-se a verificação e reconferiu-se com `--rescore`, sem rodar o modelo de novo:
+- E3: "editado" não estava na lista de palavras que contam como aviso de mudança.
+- E1: "não achei" não estava na lista de palavras que contam como "não encontrado".
+
+### Limites
+
 - **O Movidesk falso segue a documentação**, não a API real. Os pontos V1–V9 do [TOOLS.md](../TOOLS.md) continuam dependendo do token.
+- O Opus rodou 1 vez (escolha de custo). Haiku e Sonnet repetiram sem variação de resultado.
+- As 9 tarefas são as mesmas que guiaram os ajustes. Um conjunto separado, que não serviu para ajustar nada, entra na Fase 8.

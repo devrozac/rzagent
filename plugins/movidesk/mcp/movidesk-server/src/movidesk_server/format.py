@@ -116,11 +116,12 @@ def ticket_row(ticket: dict[str, Any], settings: Settings, *, detailed: bool) ->
         status=ticket.get("status"), justification=ticket.get("justification"),
         service_path=service_path(ticket, settings), owner=owner_label(ticket),
         days_since_update=days_since(ticket.get("lastUpdate")),
+        # Sempre presente: sem ela, uma lista ordenada pela abertura não mostra o critério da ordem.
+        created_at=local(ticket.get("createdDate"), settings),
     )
     if detailed:
         row.subject = ticket.get("subject")
         row.category, row.urgency = ticket.get("category"), ticket.get("urgency")
-        row.created_at = local(ticket.get("createdDate"), settings)
         row.last_update = local(ticket.get("lastUpdate"), settings)
     return row
 
@@ -155,7 +156,8 @@ def search_text(s: SearchOut) -> str:
     for r in s.tickets:
         extra = f" · {r.category} · {r.urgency}" if r.category or r.urgency else ""
         lines.append(f"- {r.ticket_number} · {r.subject} · {_status(r.status, r.justification)} · "
-                     f"`{r.service_path}` · {r.owner or '—'} · {r.days_since_update} dias sem atualização{extra}")
+                     f"`{r.service_path}` · {r.owner or '—'} · aberto em {r.created_at} · "
+                     f"{r.days_since_update} dias sem atualização{extra}")
     if s.hint:
         lines.append(s.hint)
     return "\n".join(lines)

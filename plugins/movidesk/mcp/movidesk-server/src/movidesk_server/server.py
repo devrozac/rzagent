@@ -104,7 +104,7 @@ async def movidesk_ticket_search(
     created_before: Annotated[str | None, Field(description="Data ISO.")] = None,
     updated_after: Annotated[str | None, Field(description="Data ISO.")] = None,
     updated_before: Annotated[str | None, Field(description="Data ISO.")] = None,
-    include_history: Annotated[bool, Field(description="Inclui chamados sem atualização há mais de 90 dias. Liga sozinho com filtro de data antigo.")] = False,
+    include_history: Annotated[bool, Field(description="Inclui chamados sem atualização há mais de 90 dias, ao custo de uma requisição a mais. Deixe false para backlog, parados e meus chamados. Liga sozinho com filtro de data antigo; ligue à mão só para chamado antigo sem data.")] = False,
     order_by: Literal["last_update", "created_at"] = "last_update",
     order: Annotated[Literal["asc", "desc"], Field(description="asc para \"do mais antigo para o mais novo\".")] = "desc",
     limit: Annotated[int, Field(ge=1, le=50)] = 20,

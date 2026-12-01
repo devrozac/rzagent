@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 
+import httpx
+
 import pytest
 
 from movidesk_server.errors import MovideskError
@@ -47,7 +49,8 @@ async def test_update_apply_sends_only_scalars_and_rereads(rt, directory_api):
     out = await write.ticket_update(rt, ticket_number=4821, urgency="Urgente",
                                     service_path_="1 - Sistemas > Protheus - Módulos > FISCAL",
                                     dry_run=False, expected_last_update=dry.expected_last_update)
-    assert out.applied and get.call_count == 2  # aplicar relê, não usa o cache
+    assert out.applied and get.call_count == 3  # aplicar relê antes (sem cache) e depois (conferência)
+    assert out.expected_last_update and "Aplicado e conferido" in out.next_step
     assert patch_body(patch) == {"urgency": "Urgente", "serviceFirstLevelId": 13}
     assert patch.calls.last.request.url.params["id"] == "4821"
 
@@ -140,13 +143,27 @@ async def test_add_action_internal_without_agent_email(api, settings):
     from movidesk_server.clients.movidesk import MovideskClient, RateLimiter
     s = Settings(api_token=settings.api_token, base_url=settings.base_url)
     rt = Runtime(s, client=MovideskClient(s, http=httpx.AsyncClient(), limiter=RateLimiter(100, 60)))
-    api.get("/tickets").respond(json=make_ticket())
-    patch = api.patch("/tickets").respond(200, json={"actions": [{"id": 7}, {"id": 8}]})
+    before = make_ticket()
+    after = make_ticket(lastUpdate="2026-12-01T10:00:00.000", actions=before["actions"] + [
+        {"id": 8, "type": 1, "description": "Reproduzido.", "createdDate": "2026-12-01T10:00:00.000"}])
+    api.get("/tickets").mock(side_effect=[httpx.Response(200, json=before), httpx.Response(200, json=before),
+                                          httpx.Response(200, json=after)])
+    patch = api.patch("/tickets").respond(200)
     dry = await write.ticket_add_action(rt, ticket_number=4821, type="internal", text="Reproduzido.")
     out = await write.ticket_add_action(rt, ticket_number=4821, type="internal", text="Reproduzido.",
                                         dry_run=False, expected_last_update=dry.expected_last_update)
     assert patch_body(patch) == {"actions": [{"type": 1, "description": "Reproduzido."}]}
     assert out.action_id == 8 and not out.action.visible_to_requester
+    assert out.expected_last_update == "2026-12-01T10:00:00.000"  # pronto para uma 2ª escrita aprovada
+
+
+async def test_add_action_warns_when_action_not_found_after_apply(rt, directory_api):
+    directory_api.get("/tickets").respond(json=make_ticket())  # a releitura não traz a ação nova
+    directory_api.patch("/tickets").respond(200)
+    dry = await write.ticket_add_action(rt, ticket_number=4821, type="internal", text="x")
+    out = await write.ticket_add_action(rt, ticket_number=4821, type="internal", text="x", dry_run=False,
+                                        expected_last_update=dry.expected_last_update)
+    assert out.applied and out.action_id is None and any("não apareceu" in w for w in out.warnings)
 
 
 async def test_add_action_on_closed_ticket(rt, api):
