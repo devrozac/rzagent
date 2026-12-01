@@ -12,7 +12,7 @@
 | Problemas que resolve | (1) Hoje o dev precisa colar o texto do chamado na conversa, porque nada acessa o Movidesk. (2) Triar exige lembrar o catálogo (Serviço, Categoria, Urgência, Responsável). (3) Converter chamado em tarefa de dev (repro, esperado, sistema afetado) é feito à mão. (4) Atualizar status e registrar ação exige sair para a interface web. | inferido; **validar na baseline** |
 | Quem usa e onde | Devs da TI da ROZAC, no Claude Code | resposta da Fase 0 |
 | Sistemas externos | API REST do Movidesk (`https://api.movidesk.com/public/v1`) | v0.1.0 / plano Fase 3 |
-| Fora do escopo | Uso por agentes de suporte ou no claude.ai; automação sem humano; SLA (não está em uso); anexos; exclusão de tickets; outras APIs do Movidesk (pessoas, atividades, relatórios) | inferido; validar |
+| Fora do escopo | Uso por agentes de suporte ou no claude.ai; automação sem humano; SLA (não está em uso); anexos; exclusão de tickets; outras APIs do Movidesk (atividades, relatórios; Serviços e Pessoas só com leitura interna do servidor, decisão C1 do [TOOLS.md](mcp/movidesk-server/TOOLS.md)) | inferido; validar |
 | Destino | Novo marketplace neste repo (`rzagent`); o `devrzc-plugins` será aposentado | resposta da Fase 0 |
 | Idioma do conteúdo | pt-BR; identificadores em inglês | v0.1.0 (ADR 0001) |
 | Stack para código | Python ≥ 3.10, SDK oficial `mcp`, gerenciado com `uv` | resposta da Fase 0 |
