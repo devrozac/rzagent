@@ -33,14 +33,15 @@ Na TI da ROZAC, "chamado", "ticket", "backlog" e "pendência com a TOTVS" moram 
 | Pedido do dev | Tool e filtro |
 |---|---|
 | "status / última ação do chamado 4821" | `movidesk:movidesk_ticket_get` com o número. Chamados com mais de 90 dias são encontrados do mesmo jeito; a tool resolve isso |
+| "um chamado de uns 6 meses atrás sobre…" | `movidesk:movidesk_ticket_search` com `subject_contains` e um filtro de data; data antiga inclui o histórico sozinha. Sem data, passe `include_history: true`, porque por padrão a busca só olha os últimos 90 dias |
 | "parados esperando a TOTVS", "painel CHAMADOS TOTVS" | `movidesk:movidesk_ticket_search` com status `Aguardando` + justificativa `Aguardando – Retorno da TOTVS` |
 | "esperando o usuário responder" | status `Aguardando` + **as duas** justificativas `Aguardando – Retorno do cliente 1` e `2` (o gatilho alterna entre elas) |
 | "backlog de ERP/Sistemas", "backlog do portal" | status `BACKLOG` + equipe da área (a equipe segue o 1º nível do serviço) |
 | "atribuídos a mim", "meus chamados" | filtro de responsável `me` (usa o e-mail configurado no plugin) |
 | "chamados de Protheus", "de faturamento" | filtro de serviço pelo caminho completo do ramo ou da folha |
 | "novos sem triagem" | status `Novo` sem responsável |
-| triar, mudar status | `movidesk:movidesk_ticket_update`: rode primeiro com `dry_run` (padrão), mostre o diff ao dev e só aplique depois do ok |
-| registrar análise ou responder ao solicitante | `movidesk:movidesk_ticket_add_action`: interna para análise técnica, pública para o solicitante (ele recebe por e-mail); também com `dry_run` primeiro |
+| triar, mudar status | `movidesk:movidesk_ticket_update`: rode primeiro com `dry_run` (padrão), mostre o diff ao dev e só aplique depois do ok, repassando o `expected_last_update` |
+| registrar análise ou responder ao solicitante | `movidesk:movidesk_ticket_add_action`: interna para análise técnica, pública para o solicitante (ele recebe por e-mail); aceita a mudança de status na mesma chamada; também com `dry_run` primeiro |
 
 O `dry_run` e a confirmação existem porque as escritas são visíveis: a ação pública vira e-mail, e `Resolvido` dispara o fechamento automático em 24 h.
 

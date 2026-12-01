@@ -169,7 +169,7 @@ Pelo menos um campo de mudança. Nenhuma lista é enviada (§2).
 
 Se nada mudar, devolve `applied: false` e `changes: []`, sem chamar o `PATCH`. Repetir uma aplicação é seguro (`idempotentHint`): o segundo `dry_run` sai vazio.
 
-**Erros:** `CONFLICT` (o `last_update` mudou desde o `dry_run`: refazer o `dry_run`), `INVALID_INPUT` (serviço inexistente, justificativa sem status, nada para mudar, `expected_last_update` ausente ao aplicar), `OWNER_NOT_IN_TEAM` (lista os agentes da equipe), `API_REJECTED` (a API recusou: repassa a mensagem do Movidesk, ex.: justificativa obrigatória para o status), comuns de §7.
+**Erros:** `CONFLICT` (o `last_update` mudou desde o `dry_run`: refazer o `dry_run`), `INVALID_INPUT` (serviço inexistente, justificativa sem status, nada para mudar, `expected_last_update` ausente ao aplicar), `OWNER_NOT_IN_TEAM` (lista as equipes do agente), `API_REJECTED` (a API recusou: repassa a mensagem do Movidesk, ex.: justificativa obrigatória para o status), comuns de §7.
 
 ## 6. `movidesk_ticket_add_action`
 
@@ -189,7 +189,7 @@ Se nada mudar, devolve `applied: false` e `changes: []`, sem chamar o `PATCH`. R
 
 Por que o status vai junto: nos casos medidos (M4, e `Resolvido` com mensagem final), a ação e a mudança de status são um passo só para o dev. Numa requisição só, os dois entram juntos ou nenhum entra, e o limite de requisições rende mais. Serviço, urgência e responsável continuam só na `update`, para que esta tool siga focada em "registrar o que aconteceu".
 
-**Resposta:** `applied`, `ticket_number`, `subject`, `action` (`type`, `text` como ficará, `visible_to_requester: true|false`), `changes[]` de status, `warnings[]` (ex.: "ação pública: o solicitante recebe por e-mail"; "o chamado está `Resolvido`: uma ação pública pode reabri-lo"), `expected_last_update` e `next_step` no `dry_run`, e `action_id` quando aplicada.
+**Resposta:** `applied`, `ticket_number`, `subject`, `action` (`type`, `text` como ficará, `visible_to_requester: true|false`), `changes[]` de status, `warnings[]` (ex.: "ação pública: o solicitante recebe por e-mail"; "o chamado está `Resolvido`: uma ação pública pode reabri-lo"), `expected_last_update` e `next_step` no `dry_run`, e `action_id` quando aplicada, se a API devolver o id no `PATCH` (senão `null`: confira com a `get`).
 
 **Erros:** `TICKET_CLOSED` (chamado `Fechado` não aceita ação: sugere abrir um novo citando o número), `CONFLICT`, `INVALID_INPUT` (texto vazio ou longo demais, `justification` sem `status`), `API_REJECTED`, comuns de §7.
 
@@ -209,7 +209,7 @@ Todo erro volta como resultado de tool com `isError: true`, um `code` estável e
 | `RATE_LIMITED` | limite local ou 429 | Limite de 10 requisições por minuto. Aguarde N s antes de chamar de novo (não repita antes, porque a API aumenta o bloqueio). |
 | `CONFLICT` | `last_update` mudou | O chamado foi alterado depois do `dry_run`. Rode o `dry_run` de novo e mostre o diff novo ao dev. |
 | `TICKET_CLOSED` | ação em `Fechado` | Ver §6. |
-| `OWNER_NOT_IN_TEAM` | agente fora da equipe | Lista os agentes da equipe. |
+| `OWNER_NOT_IN_TEAM` | agente fora da equipe | Lista as equipes do agente, para escolher outra equipe ou outro agente. |
 | `API_REJECTED` | 400 do Movidesk | Repassa a mensagem do Movidesk, sem a URL, com o parâmetro provável. |
 | `UPSTREAM_ERROR` | 5xx, timeout (15 s), resposta inválida | O Movidesk não respondeu. Tente de novo em alguns minutos; nada foi alterado (ou: confira com `movidesk_ticket_get` se a escrita entrou, quando o timeout foi num `PATCH`). |
 
@@ -235,17 +235,19 @@ Para conferir que os fluxos medidos cabem em 10 requisições por minuto.
 
 ## 10. A confirmar com o token real
 
-A documentação pública não fecha estes pontos. O contrato não muda se a resposta for "sim"; a coluna da direita diz o que muda se for "não".
+A documentação pública não fecha estes pontos. A implementação 0.1.0 segue a coluna do meio; a da direita diz o que muda se a API não aceitar. Nenhum caso muda o contrato.
 
-| # | Pergunta | Se não |
+| # | Implementado assim | Se a API não aceitar |
 |---|---|---|
-| V1 | `$filter` aceita `owner/email eq '…'`? | `me`/e-mail → id via `/persons`, filtro por `owner/id` (+1 requisição na 1ª vez, depois cache) |
-| V2 | `$filter` aceita `contains(subject, '…')` (e `tolower`)? | `subject_contains` filtra no servidor sobre a página de 100 já buscada, e a resposta avisa que a busca foi parcial |
-| V3 | `serviceFirstLevel`/`serviceSecondLevel`/`serviceThirdLevel` são filtráveis? | `service_path` → ids dos serviços abaixo do ramo (via `/services`) e filtro por `serviceFirstLevelId` |
-| V4 | Qual a janela real do `/tickets`? O DESIGN registra 90 dias; a página do `/tickets/past` fala em "D-1" | ajustar a regra de `include_history` à janela real |
-| V5 | `ownerTeam` pode ir com `owner` nulo (só equipe, sem agente)? | triagem sem agente mantém o agente atual ou exige `owner` |
-| V6 | Como filtrar `/persons` por e-mail? | ajustar o cliente; não afeta o contrato |
-| V7 | Status com justificativa obrigatória: a API devolve 400 com mensagem legível? | o servidor passa a exigir `justification` para `Aguardando` localmente |
+| V1 | `me`/e-mail → id via `/persons` (em cache) e filtro `owner/id eq '…'` | tentar `owner/email eq '…'` |
+| V2 | `contains(tolower(subject), '…')` | `subject_contains` filtra no servidor sobre a página de 100 já buscada, e a resposta avisa que a busca foi parcial |
+| V3 | `service_path` → ids do ramo e de tudo abaixo dele (via `/services`), filtro `serviceFirstLevelId eq … or …`. Um mecanismo só, que não depende de quantos níveis os campos de nome cobrem | filtrar por `serviceFirstLevel`/`Second`/`Third` |
+| V4 | Janela de 90 dias do `/tickets` (`MOVIDESK_RECENT_WINDOW_DAYS`); a página do `/tickets/past` fala em "D-1" | ajustar a regra de `include_history` à janela real |
+| V5 | Trocar só a equipe envia `owner: null` quando o agente atual não é da equipe nova | triagem sem agente mantém o agente atual ou exige `owner` |
+| V6 | `/persons` filtrado por `emails/any(e: e/email eq '…')`, com `teams` expandido | ajustar o cliente |
+| V7 | Status sem a justificativa exigida: o servidor repassa o 400 do Movidesk (`API_REJECTED`) | o servidor passa a exigir `justification` para `Aguardando` localmente |
+| V8 | `PATCH` com `actions: [nova]` **insere** a ação e mantém o histórico (a documentação só diz que listas de solicitantes e apontamentos são substituídas) | **bloqueante:** testar num chamado de teste antes de liberar a `add_action` |
+| V9 | `createdBy: {id}` na ação define a autoria (D3) | a autoria fica com o dono do token, que já é o dev (D3) |
 
 Enquanto o token não chega (D7), os testes usam mocks com o formato de resposta documentado, e cada V vira um teste de integração marcado para rodar só com token.
 
