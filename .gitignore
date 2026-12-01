@@ -3,3 +3,4 @@ plugins/*/evals/baseline/run*.log
 __pycache__/
 .venv/
 .pytest_cache/
+plugins/*/mcp/*/evals/agent/results*/
