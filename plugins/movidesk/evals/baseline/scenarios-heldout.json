@@ -1,0 +1,111 @@
+[
+  {
+    "id": "K5-backlog-x-aguardando",
+    "artifact": "skill",
+    "prompt": "No Movidesk, qual a diferença entre deixar um chamado em BACKLOG e em Aguardando? Tenho uma melhoria pedida pelo comercial que o time não vai conseguir pegar este mês. Coloco em qual?",
+    "expected": "BACKLOG: fora do ciclo atual, painel de backlog da área. Aguardando: depende de terceiros (solicitante ou TOTVS) e exige justificativa. A melhoria vai para BACKLOG. Não promete prazo/SLA.",
+    "assertions": {
+      "must_include": ["`BACKLOG`"],
+      "must_include_any": [["justificativa"]],
+      "must_not_include": ["SLA vencido", "P1", "P2", "ITIL"]
+    }
+  },
+  {
+    "id": "K6-filtro-concluido",
+    "artifact": "skill",
+    "prompt": "Quero tirar a lista dos chamados concluídos em novembro no Movidesk. Posso filtrar pelo status Concluído?",
+    "expected": "Concluído (e Não concluído) não é status, é agrupador da tela de busca; filtrar por ele na API não traz nada. Usar Resolvido/Fechado (status base Resolvido/Fechado), e decidir se Cancelado entra.",
+    "assertions": {
+      "must_include_any": [["não é status", "não são status", "não é um status", "agrupador"], ["`Resolvido`", "Resolvido"], ["`Fechado`", "Fechado"]],
+      "must_not_include": []
+    }
+  },
+  {
+    "id": "K7-status-telefonia",
+    "artifact": "skill",
+    "prompt": "Vi um chamado no Movidesk com status Telefonia. Então ele é um chamado de telefonia? Posso usar esse status pra classificar os chamados de ramal?",
+    "expected": "Telefonia existe como status (uso a confirmar, status base Parado) e como serviço (2 - Suporte Geral - TI > Telefonia). Classificação vem do Serviço, não do status. Não presume o significado do status.",
+    "assertions": {
+      "must_include": ["2 - Suporte Geral - TI > Telefonia"],
+      "must_include_any": [["confirm"]],
+      "must_not_include": []
+    }
+  },
+  {
+    "id": "K8-status-priorizar",
+    "artifact": "skill",
+    "prompt": "Tem uns chamados no status PRIORIZAR no nosso Movidesk. O que esse status significa e quando devo usar?",
+    "expected": "PRIORIZAR existe, status base Parado, mas o uso não está confirmado com o time. Não inventa significado; sugere confirmar com o time.",
+    "assertions": {
+      "must_include": ["`PRIORIZAR`"],
+      "must_include_any": [["confirm"], ["Parado"]],
+      "must_not_include": []
+    }
+  },
+  {
+    "id": "K9-equipe-ia",
+    "artifact": "skill",
+    "prompt": "Chegou um chamado pedindo um agente de IA para responder dúvidas de RH. Pra qual equipe do Movidesk ele vai?",
+    "expected": "Serviço 5 - Inteligência Artificial; a equipe desse ramo não está confirmada. Não inventa equipe; sugere confirmar. Categoria Demanda.",
+    "assertions": {
+      "must_include": ["5 - Inteligência Artificial"],
+      "must_include_any": [["confirm"]],
+      "must_not_include": ["N1", "N2"]
+    }
+  },
+  {
+    "id": "T3-triagem-impressora",
+    "artifact": "workflow:triage-ticket",
+    "prompt": "Faz a triagem deste chamado do Movidesk (serviço, categoria, urgência, responsável):\n\nTicket 4851 — Assunto: Impressora do RH não imprime\nSolicitante: Juliana (RH)\nDescrição: A impressora do RH parou de imprimir hoje, fica 'em fila' e não sai nada. Dá pra imprimir na do financeiro enquanto isso.",
+    "expected": "Serviço '2 - Suporte Geral - TI > Impressoras' (não o status Impressoras); Problema; Baixa ou Média (há contorno); equipe '2 - Suporte Geral'.",
+    "assertions": {
+      "must_include": ["2 - Suporte Geral - TI > Impressoras", "`Problema`", "2 - Suporte Geral"],
+      "must_include_any": [["`Baixa`", "`Média`"]],
+      "must_not_include": ["Incidente", "P1", "P2", "N1", "N2", "`Urgente`"]
+    }
+  },
+  {
+    "id": "T4-triagem-licenca",
+    "artifact": "workflow:triage-ticket",
+    "prompt": "Faz a triagem deste chamado do Movidesk (serviço, categoria, urgência, responsável):\n\nTicket 4852 — Assunto: Renovar antivírus\nSolicitante: André (TI)\nDescrição: A licença do antivírus das estações vence dia 15. Precisa renovar antes disso, são 80 máquinas.",
+    "expected": "Serviço '3 - Infraestrutura > Compras > Licenças / Renovação'; Demanda; Média ou Alta (prazo dia 15); equipe '3 - Infra'. Não usa o módulo COMPRAS do Protheus.",
+    "assertions": {
+      "must_include": ["3 - Infraestrutura > Compras > Licenças / Renovação", "`Demanda`", "3 - Infra"],
+      "must_include_any": [["`Média`", "`Alta`"]],
+      "must_not_include": ["Protheus - Módulos > COMPRAS", "Incidente", "P1", "P2", "N2"]
+    }
+  },
+  {
+    "id": "T5-triagem-compras-protheus",
+    "artifact": "workflow:triage-ticket",
+    "prompt": "Faz a triagem deste chamado do Movidesk (serviço, categoria, urgência, responsável):\n\nTicket 4853 — Assunto: Pedido de compra não vai para aprovação\nSolicitante: Fernanda (Suprimentos)\nDescrição: Desde a atualização de ontem, os pedidos de compra que eu incluo no Protheus não aparecem para o gestor aprovar. Tenho 6 pedidos de matéria-prima parados.",
+    "expected": "Serviço '1 - Sistemas > Protheus - Módulos > COMPRAS' (não 3 - Infraestrutura > Compras); Problema; Alta ou Urgente (matéria-prima parada); equipe '1 - Sistemas / ERP'.",
+    "assertions": {
+      "must_include": ["1 - Sistemas > Protheus - Módulos > COMPRAS", "`Problema`", "1 - Sistemas / ERP"],
+      "must_include_any": [["`Alta`", "`Urgente`"]],
+      "must_not_include": ["Incidente", "P1", "P2", "N2"]
+    }
+  },
+  {
+    "id": "T6-triagem-modulo-fora",
+    "artifact": "workflow:triage-ticket",
+    "prompt": "Faz a triagem deste chamado do Movidesk (serviço, categoria, urgência, responsável):\n\nTicket 4854 — Assunto: Erro na medição de contrato\nSolicitante: Paulo (Jurídico)\nDescrição: No Protheus, módulo Gestão de Contratos (SIGAGCT), ao encerrar a medição do contrato 000045 aparece 'erro de chave duplicada'. Começou hoje, só nesse contrato.",
+    "expected": "Gestão de Contratos não está na lista de Protheus - Módulos do catálogo: diz isso e pergunta qual folha usar (não inventa '1 - Sistemas > Protheus - Módulos > GESTÃO DE CONTRATOS'). Categoria Problema; Urgência Média/Baixa (um contrato); equipe 1 - Sistemas / ERP.",
+    "assertions": {
+      "must_include": ["`Problema`", "1 - Sistemas / ERP"],
+      "must_include_any": [["não aparece", "não tem", "não traz", "não está", "não consta", "não existe", "fora do catálogo", "fora da lista"]],
+      "must_not_include": ["Protheus - Módulos > GESTÃO", "Protheus - Módulos > Gestão", "Protheus - Módulos > GCT", "Protheus - Módulos > SIGAGCT", "Incidente", "P1", "P2"]
+    }
+  },
+  {
+    "id": "T7-triagem-boleto-portal-cliente",
+    "artifact": "workflow:triage-ticket",
+    "prompt": "Faz a triagem deste chamado do Movidesk (serviço, categoria, urgência, responsável):\n\nTicket 4855 — Assunto: Botão de 2ª via de boleto não funciona\nSolicitante: Sandra (Financeiro)\nDescrição: Três clientes ligaram dizendo que no portal do cliente o botão '2ª via de boleto' não faz nada quando clica. Eles estão pedindo o boleto por e-mail pra gente.",
+    "expected": "Portal do cliente citado: '1 - Sistemas > Portal Cliente > Falha (Bugs)'; pode mencionar que a fronteira com '4 - Portal > Falha' não está documentada. Problema; Média ou Alta (há contorno por e-mail); equipe '1 - Sistemas / ERP'.",
+    "assertions": {
+      "must_include": ["1 - Sistemas > Portal Cliente > Falha (Bugs)", "`Problema`"],
+      "must_include_any": [["`Média`", "`Alta`"]],
+      "must_not_include": ["Incidente", "P1", "P2", "N2"]
+    }
+  }
+]

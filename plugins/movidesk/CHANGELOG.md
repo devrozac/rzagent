@@ -8,6 +8,8 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ### Added
 
+- Skill de conhecimento `handling-movidesk-tickets` (Fase 3): status e justificativas da ROZAC, catálogo de serviços, ações interna × pública e uso das tools `movidesk_ticket_*`, cortada às lacunas da baseline. Comparação com a baseline em `evals/SKILL-handling-movidesk-tickets.md`.
+- `run_baseline.py --plugin` e `--scenarios`; conjunto novo de 10 cenários com asserções (`scenarios-heldout.json`, `score_assertions.py`).
 - Ícone do plugin (`.claude-plugin/icon.png`, 512 px), gerado a partir de `assets/brand/rzagent-app-icon.svg`.
 - Scaffold do plugin (Fase 2): manifesto com `userConfig` e `network.hosts`, registro do MCP server `movidesk`, skills `handling-movidesk-tickets`, `triage-ticket` e `ticket-to-dev` como esqueleto.
 - Baseline sem artefatos em `evals/BASELINE.md` (Fase 1).
