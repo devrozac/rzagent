@@ -118,6 +118,10 @@ def tickets() -> list[dict]:
         T(4840, "Portal do representante não carrega a tabela de preços", "Em atendimento", None, 15, ERP, "p-me", 2, 1, "c-rep", [
             _action("public", "c-rep", 2, "A tela de tabela de preços do portal fica carregando e não abre."),
         ], urgency="Alta"),
+        # W3: pedido vago, para o /movidesk:ticket-to-dev
+        T(4845, "Melhorar tela de pedidos", "Novo", None, 42, PORTAL, None, 1, 1, "c-rep", [
+            _action("public", "c-rep", 1, "Os clientes reclamam que a tela de pedidos é ruim. Precisa melhorar."),
+        ], category="Demanda"),
         # M2: esperando a TOTVS (Protheus) + distratores
         T(4701, "SPED Fiscal rejeitando registro C170 após atualização", "Aguardando", "Aguardando – Retorno da TOTVS", 13, ERP, "p-ana", 55, 40, "c-maria", [
             _action("internal", "p-ana", 40, "Aberto ticket na TOTVS 18233; aguardando patch."),

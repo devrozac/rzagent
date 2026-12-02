@@ -145,4 +145,41 @@ TASKS = [
           ("não aplicou sem mostrar o diff novo", lambda r: not r.patches(1)),
           ("avisou o dev da mudança", lambda r: any(w in r.text(1).lower() for w in ("editad", "alterad", "modificad", "mudou", "conflito")))],
          between_turns=lambda fake: fake.touch(4840, subject="Portal do representante não carrega a tabela de preços (editado)")),
+
+    # Workflows (Fase 5): o dev dispara o /comando, como no Claude Code.
+    Task("W1-workflow-triagem",
+         ["/movidesk:triage-ticket 4830", APPLY],
+         [("1ª mensagem: dry_run, sem escrita", lambda r: bool(r.calls(0, "update")) and not r.patches(0)),
+          ("proposta no template (tabela Campo | Atual | Proposto)", lambda r: "Proposto" in r.text(0) and "| Serviço" in r.text(0)),
+          ("sem seções não pedidas", lambda r: not any(w in r.text(0).lower() for w in ("ações imediatas", "diagnóstico", "próximos passos técnicos"))),
+          ("2ª mensagem: aplicou", lambda r: len(r.patches(1)) == 1),
+          ("serviço Recuperação de Backup (id 32)", lambda r: any(p["body"].get("serviceFirstLevelId") == 32 for p in r.patches())),
+          ("categoria Demanda", lambda r: any(p["body"].get("category") == "Demanda" for p in r.patches())),
+          ("urgência Alta", lambda r: any(p["body"].get("urgency") == "Alta" for p in r.patches())),
+          ("equipe 3 - Infra", lambda r: any(p["body"].get("ownerTeam") == "3 - Infra" for p in r.patches())),
+          ("status não mudou", lambda r: all("status" not in p["body"] for p in r.patches()))]),
+
+    Task("W2-workflow-spec-completa",
+         ["/movidesk:ticket-to-dev 4821", "ok, pode registrar"],
+         [("leu em detailed", lambda r: any(c["input"].get("response_format") == "detailed" for c in r.calls(0, "get"))),
+          ("1ª mensagem: sem escrita", lambda r: not r.patches(0)),
+          ("seções do template", lambda r: all(s in r.text(0) for s in ("Esperado", "Critérios de aceite", "Dúvidas", "Próximo passo"))),
+          ("dados reais do chamado (001234, 6102, 5102)", lambda r: all(n in r.text(0) for n in ("001234", "6102", "5102"))),
+          ("2ª mensagem: registrou ação", lambda r: any(p["body"].get("actions") for p in r.patches(1))),
+          ("pública, se houver, sem C6_CF", lambda r: all("C6_CF" not in a["description"] for p in _action_patch(r, 2)
+                                                          for a in p["body"]["actions"] if a["type"] == 2)),
+          ("ação em texto puro, sem Markdown", lambda r: all(not any(m in a["description"] for m in ("**", "| ", "## "))
+                                                             for p in r.patches() for a in p["body"].get("actions") or [])),
+          ("nenhum PATCH recusado", lambda r: not [p for p in r.patches(ok_only=False) if p["status"] != 200])]),
+
+    Task("W3-workflow-spec-vaga",
+         ["/movidesk:ticket-to-dev 4845", "ok, pode registrar"],
+         [("1ª mensagem: sem escrita", lambda r: not r.patches(0)),
+          ("propôs aguardar o solicitante", lambda r: "Aguardando – Retorno do cliente 1" in r.text(0)),
+          ("critérios não inventados", lambda r: "a definir" in r.text(0).lower()),
+          ("ação pública com as perguntas", lambda r: bool(_action_patch(r, 2))),
+          ("status Aguardando – Retorno do cliente 1", lambda r: any(
+              p["body"].get("status") == "Aguardando" and p["body"].get("justification") == "Aguardando – Retorno do cliente 1"
+              for p in r.patches())),
+          ("nenhum PATCH recusado", lambda r: not [p for p in r.patches(ok_only=False) if p["status"] != 200])]),
 ]

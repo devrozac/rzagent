@@ -80,6 +80,19 @@ async def test_update_status_needs_status_for_justification(rt, api):
     assert exc.value.code == "INVALID_INPUT"
 
 
+@pytest.mark.parametrize("status", ["Aguardando – Retorno do cliente 1", "Aguardando - Retorno da TOTVS"])
+async def test_status_with_justification_shape_is_rejected_in_dry_run(rt, api, status):
+    api.get("/tickets").respond(json=make_ticket())
+    patch = api.patch("/tickets").respond(200)
+    for call in (lambda: write.ticket_update(rt, ticket_number=4821, status=status),
+                 lambda: write.ticket_add_action(rt, ticket_number=4821, type="public", text="Pode confirmar?",
+                                                 status=status)):
+        with pytest.raises(MovideskError) as exc:
+            await call()
+        assert exc.value.code == "INVALID_INPUT" and 'status: "Aguardando"' in str(exc.value)
+    assert not patch.called
+
+
 async def test_update_resolvido_warns(rt, api):
     api.get("/tickets").respond(json=make_ticket())
     out = await write.ticket_update(rt, ticket_number=4821, status="Resolvido")

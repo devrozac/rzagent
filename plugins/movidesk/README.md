@@ -32,7 +32,37 @@ TODO (Fase 10): adicionar o marketplace `rzagent` e instalar o plugin.
 
 ## Comandos
 
-TODO (Fase 5): exemplos de `/movidesk:triage-ticket` e `/movidesk:ticket-to-dev`.
+Os dois workflows leem o chamado pelo MCP, mostram o que vai mudar no Movidesk (`dry_run`) e só gravam depois do seu ok. Gravar sempre pede permissão ao Claude Code; ler, não.
+
+### `/movidesk:triage-ticket <número> [observação]`
+
+Propõe Serviço (caminho completo do catálogo), Categoria, Urgência e equipe, com uma linha de justificativa cada, e aplica depois do ok. O status não muda: o chamado triado continua em `Novo`, no painel da área, até o time decidir entre `BACKLOG` e `Em atendimento`. O agente fica vazio, a menos que você peça.
+
+```
+/movidesk:triage-ticket 4830
+/movidesk:triage-ticket 4830 e atribui a mim
+```
+
+Quando o texto deixa dúvida (qual dos portais, módulo fora do catálogo), o workflow pergunta antes de propor o `dry_run`.
+
+### `/movidesk:ticket-to-dev <número> [observação]`
+
+Transforma o chamado numa especificação de dev com formato fixo (contexto, reprodução, esperado × atual, sistema afetado, hipóteses, critérios de aceite, dúvidas) e propõe o próximo passo no chamado:
+
+| Situação | Próximo passo proposto |
+|---|---|
+| Spec completa, o time vai trabalhar agora | Ação interna com o resumo; `Em atendimento` |
+| Falta informação do solicitante | Ação pública com as perguntas; `Aguardando` + `Aguardando – Retorno do cliente 1` |
+| Spec completa, mas fica para depois | Ação interna com o resumo; `BACKLOG` |
+
+```
+/movidesk:ticket-to-dev 4821
+/movidesk:ticket-to-dev 4821 procura no código
+```
+
+Com "procura no código", o workflow usa o subagente `Explore` no repositório atual e cita os arquivos como hipótese. A spec fica no chat; para salvar num arquivo, peça e diga onde.
+
+Sem token configurado, os dois workflows aceitam o texto do chamado colado na conversa, mas não gravam nada.
 
 ## Evals
 

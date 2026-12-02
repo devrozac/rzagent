@@ -169,7 +169,7 @@ Pelo menos um campo de mudança. Nenhuma lista é enviada (§2).
 
 Se nada mudar, devolve `applied: false` e `changes: []`, sem chamar o `PATCH`. Repetir uma aplicação é seguro (`idempotentHint`): o segundo `dry_run` sai vazio.
 
-**Erros:** `CONFLICT` (o `last_update` mudou desde o `dry_run`: refazer o `dry_run`), `INVALID_INPUT` (serviço inexistente, justificativa sem status, nada para mudar, `expected_last_update` ausente ao aplicar), `OWNER_NOT_IN_TEAM` (lista as equipes do agente), `API_REJECTED` (a API recusou: repassa a mensagem do Movidesk, ex.: justificativa obrigatória para o status), comuns de §7.
+**Erros:** `CONFLICT` (o `last_update` mudou desde o `dry_run`: refazer o `dry_run`), `INVALID_INPUT` (serviço inexistente, justificativa sem status, justificativa no campo de status, nada para mudar, `expected_last_update` ausente ao aplicar), `OWNER_NOT_IN_TEAM` (lista as equipes do agente), `API_REJECTED` (a API recusou: repassa a mensagem do Movidesk, ex.: justificativa obrigatória para o status), comuns de §7.
 
 ## 6. `movidesk_ticket_add_action`
 
@@ -191,7 +191,7 @@ Por que o status vai junto: nos casos medidos (M4, e `Resolvido` com mensagem fi
 
 **Resposta:** `applied`, `ticket_number`, `subject`, `action` (`type`, `text` como ficará, `visible_to_requester: true|false`), `changes[]` de status, `warnings[]` (ex.: "ação pública: o solicitante recebe por e-mail"; "o chamado está `Resolvido`: uma ação pública pode reabri-lo"), `expected_last_update` e `next_step` (como na `update`), e `action_id` quando aplicada, lido do chamado depois do `PATCH`. Se a ação não aparecer na releitura, `action_id` vem `null` com um aviso em `warnings`.
 
-**Erros:** `TICKET_CLOSED` (chamado `Fechado` não aceita ação: sugere abrir um novo citando o número), `CONFLICT`, `INVALID_INPUT` (texto vazio ou longo demais, `justification` sem `status`), `API_REJECTED`, comuns de §7.
+**Erros:** `TICKET_CLOSED` (chamado `Fechado` não aceita ação: sugere abrir um novo citando o número), `CONFLICT`, `INVALID_INPUT` (texto vazio ou longo demais, `justification` sem `status`, justificativa no campo de status), `API_REJECTED`, comuns de §7.
 
 Não idempotente: aplicar duas vezes cria duas ações. A exigência do `expected_last_update` já barra a repetição, porque a primeira aplicação muda o `last_update`.
 

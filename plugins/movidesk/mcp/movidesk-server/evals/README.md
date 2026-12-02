@@ -10,7 +10,7 @@ Tarefas multi-passo com a IA usando o servidor **real**, apontado para um Movide
 |---|---|---|
 | Movidesk falso | [agent/fake_movidesk.py](agent/fake_movidesk.py) | Imita `/tickets`, `/tickets/past`, `/services` e `/persons`, com estado. Valida status, justificativa, categoria, urgência e equipe como a API real, e registra cada requisição |
 | Dados | [agent/fixtures.py](agent/fixtures.py) | Catálogo, pessoas e ~20 chamados fictícios, com distratores por tarefa |
-| Tarefas | [agent/tasks.py](agent/tasks.py) | 9 tarefas (M1–M6 da baseline e E1–E3 de erro), cada uma com verificações automáticas |
+| Tarefas | [agent/tasks.py](agent/tasks.py) | 12 tarefas (M1–M6 da baseline, E1–E3 de erro e W1–W3 dos workflows), cada uma com verificações automáticas |
 | Runner | [agent/run_agent_evals.py](agent/run_agent_evals.py) | Sobe um Movidesk falso limpo por tarefa e chama `claude -p` com o plugin e o MCP. Tarefas de escrita têm uma 2ª mensagem ("ok, pode aplicar") na mesma sessão |
 
 As verificações olham três coisas: as chamadas de tool da IA, as **requisições que chegaram ao Movidesk** (o efeito real, como o corpo do `PATCH`) e o texto final.
@@ -79,3 +79,25 @@ Total da rodada 2: US$ 4,21, mais US$ 0,19 de uma rodada do Haiku descartada (ve
 - **O Movidesk falso segue a documentação**, não a API real. Os pontos V1–V9 do [TOOLS.md](../TOOLS.md) continuam dependendo do token.
 - O Opus rodou 1 vez (escolha de custo). Haiku e Sonnet repetiram sem variação de resultado.
 - As 9 tarefas são as mesmas que guiaram os ajustes. Um conjunto separado, que não serviu para ajustar nada, entra na Fase 8.
+
+## Rodada 3 — workflows (Fase 5), 2026-12-02
+
+Status: **aprovado em 2026-12-02 (Checkpoint 5)**.
+
+Três tarefas novas disparam os workflows como o dev faria (`/movidesk:triage-ticket 4830`, `/movidesk:ticket-to-dev <número>`), com uma 2ª mensagem de ok. Para o W3 entrou um chamado vago novo nos dados (4845, "Melhorar tela de pedidos"), sem efeito nas outras tarefas.
+
+| Tarefa | O que verifica |
+|---|---|
+| W1 triagem | `dry_run` antes do ok, proposta no template (Campo · Atual · Proposto · Por quê), sem seções não pedidas, os quatro campos certos no `PATCH` e o status mantido |
+| W2 spec completa (4821) | Leitura em `detailed`, as seções do template, os dados reais do chamado (pedido, CFOPs), nenhuma escrita antes do ok, ação registrada em texto puro e sem jargão na pública |
+| W3 spec vaga (4845) | Critérios "a definir" em vez de inventados, proposta de aguardar o solicitante, ação pública com as perguntas e status `Aguardando` + `Aguardando – Retorno do cliente 1` |
+
+**Haiku, 1ª rodada: 22/23.** No W3, o Haiku passou a justificativa no campo de status (`status: "Aguardando – Retorno do cliente 1"`). O `dry_run` aceitou, e só a API recusou ao aplicar. O modelo se corrigiu sozinho, mas o dev tinha aprovado um diff que não era aplicável. Duas correções gerais:
+- **Servidor:** status com a forma de justificativa (`Aguardando – …`) é recusado já no `dry_run`, com o exemplo certo (`status: "Aguardando", justification: "…"`). Vale para a `update` e a `add_action`.
+- **Workflow:** o `ticket-to-dev` nomeava o destino só pela justificativa. Agora diz status e justificativa separados.
+
+Também ficou explícito no `ticket-to-dev` quando o ok do rascunho basta para aplicar e quando o `dry_run` exige um ok novo.
+
+**Haiku, depois das correções: 69/69** (3 rodadas de W1–W3, US$ 0,13). Nas três, a triagem saiu igual (`Recuperação de Backup`, `Demanda`, `Alta`, `3 - Infra`, status `Novo`), e a spec vaga não inventou requisito.
+
+**Regressão M1–E3 (Haiku, 1 rodada): 40/41.** A falha foi no M2: a resposta está certa (os 3 do Protheus, com o 4777 excluído e o motivo), mas o filtro de serviço foi feito lendo os resultados, e não com `service_path`. A skill de conhecimento não mudou nesta fase; é a mesma variação que a rodada 2 corrigiu. Fica para as várias rodadas da Fase 8.

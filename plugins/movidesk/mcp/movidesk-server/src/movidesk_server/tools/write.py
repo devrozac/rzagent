@@ -54,6 +54,12 @@ async def _after_apply(rt: Runtime, ticket_number: int, out: WriteOut, *, before
             out.warnings.append("A ação não apareceu no chamado ao reler. Confira com movidesk_ticket_get.")
 
 
+def _looks_like_justification(status: str) -> bool:
+    """As justificativas da ROZAC têm a forma `Aguardando – <motivo>` (travessão, às vezes hífen)."""
+    head, sep, rest = status.partition("Aguardando")
+    return not head.strip() and bool(sep) and rest.strip()[:1] in ("–", "-", "—")
+
+
 def _status_changes(ticket: dict[str, Any], status: str | None, justification: str | None,
                     body: dict[str, Any], changes: list[Change], unchanged: list[str], warnings: list[str]) -> None:
     if justification is not None and status is None:
@@ -61,6 +67,11 @@ def _status_changes(ticket: dict[str, Any], status: str | None, justification: s
                             example='status: "Aguardando", justification: "Aguardando – Retorno do cliente 1"')
     if status is None:
         return
+    if _looks_like_justification(status):
+        # Sem isto, o dry_run mostra um diff que o dev aprova e só a API recusa ao aplicar.
+        raise invalid_input(f"`{status}` é uma justificativa, não um status.",
+                            "Mande o status e a justificativa em campos separados.",
+                            example=f'status: "Aguardando", justification: "{status}"')
     before = (ticket.get("status"), ticket.get("justification"))
     after = (status, justification)
     if before == after or (before[0] == status and justification is None and not before[1]):
