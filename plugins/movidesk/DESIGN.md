@@ -127,8 +127,10 @@ rzagent/
 │       │       ├── TOOLS.md              # contrato (Fase 4a)
 │       │       ├── README.md
 │       │       └── CHANGELOG.md
-│       ├── evals/                        # formato claude plugin eval + mocks/movidesk/<tool>.md
-│       │   └── BASELINE.md
+│       ├── evals/
+│       │   ├── baseline/                 # runner e cenários da Fase 1
+│       │   ├── quality/, trigger/        # casos do claude plugin eval (Fase 8)
+│       │   └── BASELINE.md, PHASE8.md, SKILL-handling-movidesk-tickets.md
 │       ├── DESIGN.md
 │       ├── GLOSSARIO.md
 │       ├── README.md
@@ -148,3 +150,4 @@ rzagent/
 | D5 | `movidesk_ticket_create` só entra com lacuna na baseline | Os devs recebem chamados mais do que abrem |
 | D6 | `Resolvido` e `Cancelado` permitidos, sempre com `dry_run` + permissão | `Resolvido` dispara e-mail e fecha em 24 h; vale a confirmação dupla |
 | D7 | Baseline e evals de MCP com mocks; leitura real quando houver token | Ainda não há token (pedido ao gestor). Evita alterar chamados reais |
+| D8 | (Checkpoint 9, 2026-12-02) A skill de conhecimento é a fonte única do catálogo, dos status e das regras de ação. Os workflows leem as referências dela por `${CLAUDE_PLUGIN_ROOT}/skills/handling-movidesk-tickets/references/…` e pré-aprovam essa leitura com `Read(${CLAUDE_PLUGIN_ROOT}/skills/**)` no `allowed-tools`. Exceção: a regra do token fica também nos workflows | Evita que critério e checklist divirjam entre skill e workflow. A dependência vai num sentido só, e a skill de conhecimento continua autocontida. A regra do token é de segurança e precisa estar onde o workflow roda mesmo sem a skill carregada. `allowed-tools` não entra na skill de conhecimento: nela, o próprio carregamento pelo modelo passa a pedir permissão |

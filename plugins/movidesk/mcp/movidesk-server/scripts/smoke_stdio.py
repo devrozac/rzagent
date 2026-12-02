@@ -13,6 +13,8 @@ from mcp.client.stdio import StdioServerParameters, stdio_client
 
 
 async def main() -> None:
+    # As mensagens têm "→" e acentos; o console do Windows (cp1252) quebraria o print.
+    sys.stdout.reconfigure(encoding="utf-8")
     env = {k: v for k, v in os.environ.items() if not k.startswith("MOVIDESK_")}
     params = StdioServerParameters(command=sys.executable, args=["-m", "movidesk_server"], env=env)
     async with stdio_client(params) as (read, write), ClientSession(read, write) as session:

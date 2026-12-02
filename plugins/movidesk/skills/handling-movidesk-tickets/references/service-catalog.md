@@ -13,9 +13,9 @@ Quatro campos são obrigatórios. Não existem outros campos de classificação:
 | Urgência | `Baixa`, `Média`, `Alta`, `Urgente` | Pelo impacto descrito: quantas pessoas paradas, venda ou fechamento em risco, prazo citado. Impacto vago? Sugira e marque como suposição |
 | Responsável | `Equipe » Agente` | Indique só a equipe. Quem escolhe o agente é o time |
 
-**Linha entre `Urgente` e `Alta`** (definida pelo time em 2026-12-01):
+**Linha entre `Urgente` e `Alta`** (definida pelo time):
 
-- `Urgente`: vários usuários parados, ou uma venda parada **agora**.
+- `Urgente`: várias pessoas paradas, ou uma venda parada **agora**.
 - `Alta`: prazo próximo, ou uma pessoa bloqueada.
 
 Uma pessoa com prazo daqui a alguns dias é `Alta`, não `Urgente`.
@@ -86,8 +86,9 @@ A fronteira entre `1 - Sistemas > Portal Cliente` e `4 - Portal` não está docu
 
 ## Checklist da classificação
 
-- [ ] Serviço é uma folha da árvore, com caminho completo
+- [ ] Serviço é uma folha da árvore, com caminho completo e grafia exata
 - [ ] Categoria, urgência e equipe estão entre os valores válidos
 - [ ] Equipe bate com o 1º nível do serviço
 - [ ] Urgência justificada pelo impacto; suposição marcada
-- [ ] Portal ambíguo virou pergunta, não chute
+- [ ] Nenhum campo fora dos quatro (sem "tipo", "prioridade", "nível", SLA)
+- [ ] Portal ambíguo ou módulo fora do catálogo virou pergunta, não chute

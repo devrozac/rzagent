@@ -164,7 +164,7 @@ def search_text(s: SearchOut) -> str:
 
 
 def write_text(w: WriteOut) -> str:
-    head = "Aplicado" if w.applied else "Prévia (dry_run): nada foi alterado ainda"
+    head = "Aplicado" if w.applied else "dry_run, nada foi alterado ainda"
     lines = [f"{head}: chamado {w.ticket_number} — {w.subject}"]
     for c in w.changes:
         lines.append(f"- {c.field}: {c.before or '—'} → {c.after or '—'}")

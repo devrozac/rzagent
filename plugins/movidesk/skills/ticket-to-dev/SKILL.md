@@ -3,7 +3,9 @@ name: ticket-to-dev
 description: "Converte um chamado do Movidesk da TI da ROZAC numa especificação de dev (contexto, reprodução, esperado × atual, sistema afetado, critérios de aceite, dúvidas) num formato fixo, e propõe o próximo passo no chamado: ação interna com o resumo, ou perguntas ao solicitante quando falta informação."
 disable-model-invocation: true
 argument-hint: "<número do chamado> [observação, ex.: \"procura no código\"]"
-allowed-tools: mcp__plugin_movidesk_movidesk__movidesk_ticket_get
+allowed-tools:
+  - mcp__plugin_movidesk_movidesk__movidesk_ticket_get
+  - Read(${CLAUDE_PLUGIN_ROOT}/skills/**)
 metadata:
   version: 0.1.0
 ---
@@ -71,9 +73,7 @@ Escolha um caminho e proponha ao dev, no fim da spec:
 | Falta informação que só o solicitante tem | Ação pública com as dúvidas para o solicitante, em linguagem simples, com status `Aguardando` e justificativa `Aguardando – Retorno do cliente 1`. Opcional: ação interna com o rascunho da spec |
 | Spec completa, mas não entra no ciclo atual | Ação interna com o resumo; status `BACKLOG` |
 
-A ação pública é necessária quando o chamado vai para `Aguardando`: o lembrete automático de 24 h chega ao solicitante sem dizer o que se espera dele. Para redigir as ações, use a skill de conhecimento `movidesk:handling-movidesk-tickets`, que traz as regras de ação interna × pública da ROZAC.
-
-O texto das ações é texto puro: o Movidesk não renderiza Markdown. Use linhas curtas e listas com hífen, sem tabelas, títulos `#` ou negrito.
+Antes de redigir as ações, leia `${CLAUDE_PLUGIN_ROOT}/skills/handling-movidesk-tickets/references/writing-actions.md`, da skill de conhecimento `movidesk:handling-movidesk-tickets`. Lá estão as regras da ROZAC para ação interna × pública, o que a ação pública diz em cada mudança de status e o formato do texto.
 
 ### 6. Registrar (só depois do ok)
 

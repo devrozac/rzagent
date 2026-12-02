@@ -6,6 +6,10 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Unreleased]
 
+### Changed
+
+- Validação final (Fase 9): os workflows leem o catálogo e as regras de ação direto da skill de conhecimento (`${CLAUDE_PLUGIN_ROOT}`), sem repetir critérios nem checklist, e pré-aprovam essa leitura. A regra de texto puro das ações foi para `writing-actions.md`. O checklist da classificação no catálogo ganhou "nenhum campo fora dos quatro" e "módulo fora do catálogo". Data removida da linha `Urgente` × `Alta`. Saída do `dry_run` sem o termo "Prévia". GLOSSARIO: "time" (pessoas envolvidas) e "classificar" aceitos pelo contexto. Registro em `evals/PHASE9.md`.
+
 ### Added
 
 - Evals da Fase 8 no formato do `claude plugin eval`: `evals/quality/` (18 casos, com Δ contra o braço sem plugin) e `evals/trigger/` (20 queries de disparo da skill). Tarefas held-out H1–H7 no runner do MCP, que agora mede também erros de tool, tokens e tempo. Resultados em `evals/PHASE8.md`.

@@ -14,6 +14,10 @@ Só o que é específico da ROZAC. Boa redação técnica e linguagem clara para
 
 Default: análise vai na interna, pedido ao solicitante vai na pública. Um mesmo pedido do dev pode virar as duas. Nomes de servidor, consultas, campos como `C6_CF` e credenciais ficam fora da pública, porque o solicitante não age sobre eles e o e-mail sai da TI.
 
+## Formato do texto
+
+Texto puro: o Movidesk não renderiza Markdown, e tabela, título `#` ou negrito chegam ao solicitante como símbolos soltos. Use linhas curtas e listas com hífen.
+
 ## Ação pública junto com mudança de status
 
 | Mudança | A ação pública diz |
@@ -31,4 +35,5 @@ Sinal de alerta: mudar para `Aguardando – Retorno do cliente 1` sem ação pú
 - [ ] Pública sem jargão nem detalhe interno
 - [ ] Pública diz o que se espera do solicitante, quando houver
 - [ ] Nenhuma promessa de prazo
+- [ ] Texto puro, sem Markdown
 - [ ] Rodou com `dry_run` e o dev aprovou o texto

@@ -3,7 +3,9 @@ name: triage-ticket
 description: "Tria um chamado do Movidesk da TI da ROZAC: lê o chamado, propõe Serviço, Categoria, Urgência e equipe responsável com uma linha de justificativa cada, mostra o diff em dry_run e aplica só depois do ok do dev."
 disable-model-invocation: true
 argument-hint: "<número do chamado> [observação, ex.: \"e atribui a mim\"]"
-allowed-tools: mcp__plugin_movidesk_movidesk__movidesk_ticket_get
+allowed-tools:
+  - mcp__plugin_movidesk_movidesk__movidesk_ticket_get
+  - Read(${CLAUDE_PLUGIN_ROOT}/skills/**)
 metadata:
   version: 0.1.0
 ---
@@ -39,38 +41,23 @@ Chame `movidesk:movidesk_ticket_get` com o número de `$ARGUMENTS` e `response_f
 
 ### 2. Carregar o catálogo
 
-Use a skill de conhecimento `movidesk:handling-movidesk-tickets` e leia a referência do catálogo de serviços dela. Os valores válidos de Serviço, Categoria, Urgência e equipe estão lá, e só lá: o modelo sem o catálogo inventa campos de ITIL (Incidente, P1, N2) que não existem no Movidesk da ROZAC e quebram o `update`.
+Leia `${CLAUDE_PLUGIN_ROOT}/skills/handling-movidesk-tickets/references/service-catalog.md`, o catálogo da skill de conhecimento `movidesk:handling-movidesk-tickets`. Os valores válidos de Serviço, Categoria, Urgência e equipe, e os critérios para escolher cada um, estão lá, e só lá: o modelo sem o catálogo inventa campos de ITIL (Incidente, P1, N2) que não existem no Movidesk da ROZAC e quebram o `update`.
 
 ### 3. Montar e validar a proposta
 
-Preencha [assets/triage-proposal.md](assets/triage-proposal.md). Critérios:
+Preencha [assets/triage-proposal.md](assets/triage-proposal.md) com os critérios do catálogo. O que é próprio deste workflow:
 
-- **Serviço:** a folha mais específica, pelo caminho completo. O que define é o sistema afetado, não o assunto.
-- **Categoria:** `Problema` se funcionava e parou ou está errado; `Demanda` se é pedido novo. No limite entre os dois, escolha um e diga por quê.
-- **Urgência:** pelo impacto descrito no chamado (pessoas paradas, venda ou fechamento em risco, prazo). Impacto vago vira suposição marcada.
-- **Responsável:** só a equipe, que segue o 1º nível do serviço. O agente fica vazio, porque quem escolhe o agente é o time. Exceção: o dev pediu em `$ARGUMENTS` ("e atribui a mim" → `owner: "me"`).
+- **Agente:** fica vazio, como o catálogo manda, exceto se o dev pediu em `$ARGUMENTS` ("e atribui a mim" → `owner: "me"`).
 - **Status:** não muda. O chamado triado continua no painel `NOVOS` da área até o time decidir entre `BACKLOG` e `Em atendimento`. Mude só se o dev pedir.
 - **Campo já preenchido e correto:** mantenha e mostre como "mantém". Retriar só o que está errado evita mexer à toa no histórico.
 
-Antes de mostrar, confira a proposta contra o checklist do catálogo. Se algum item falhar, corrija e confira de novo:
-
-```
-- [ ] Serviço é uma folha da árvore, com caminho completo e grafia exata
-- [ ] Categoria, urgência e equipe estão entre os valores válidos
-- [ ] Equipe bate com o 1º nível do serviço
-- [ ] Urgência justificada pelo impacto; suposição marcada
-- [ ] Nenhum campo fora dos quatro (sem "tipo", "prioridade", "nível", SLA)
-```
+Antes de mostrar, confira a proposta item a item contra o "Checklist da classificação" do catálogo. Se algum item falhar, corrija e confira de novo.
 
 ### 4. Resolver dúvidas antes do dry_run
 
-Pergunte ao dev, em vez de escolher, quando:
+Nos casos em que o catálogo manda perguntar (portal ambíguo, módulo fora do catálogo), ou quando o chamado não tem informação para nenhum serviço, pergunte ao dev em vez de escolher. No portal ambíguo, liste os ramos com a equipe de cada um.
 
-- o texto diz só "portal" e há mais de um ramo plausível: liste os ramos com a equipe de cada um, porque o ramo errado manda o chamado para a equipe errada;
-- o módulo ou sistema não aparece no catálogo: diga isso e peça a folha, porque um caminho inventado não existe no Movidesk;
-- o chamado não tem informação para nenhum serviço.
-
-Junte as dúvidas numa pergunta só, com a proposta do resto já montada.
+Junte as dúvidas numa pergunta só, com a proposta do resto já montada: o dev responde uma vez, e o `dry_run` já sai com os valores certos.
 
 ### 5. Mostrar o diff
 
@@ -80,7 +67,7 @@ Se a tool recusar:
 
 | Erro | O que fazer |
 |---|---|
-| `INVALID_INPUT` de serviço | A resposta traz os caminhos mais parecidos. Escolha o que bate com o critério do passo 3 e refaça o `dry_run`; se mais de um servir, pergunte |
+| `INVALID_INPUT` de serviço | A resposta traz os caminhos mais parecidos. Escolha o que bate com o critério do catálogo e refaça o `dry_run`; se mais de um servir, pergunte |
 | `OWNER_NOT_IN_TEAM` | Mostre as equipes do agente e pergunte se muda a equipe ou deixa sem agente |
 | `API_REJECTED` | Repasse a mensagem do Movidesk e ajuste o campo que ela apontar |
 
