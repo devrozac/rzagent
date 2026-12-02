@@ -1,3 +1,4 @@
+plugins/*/evals/results/
 plugins/*/evals/baseline/results*/
 plugins/*/evals/baseline/run*.log
 __pycache__/
