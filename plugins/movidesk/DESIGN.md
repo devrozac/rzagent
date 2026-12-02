@@ -130,7 +130,7 @@ rzagent/
 │       ├── evals/
 │       │   ├── baseline/                 # runner e cenários da Fase 1
 │       │   ├── quality/, trigger/        # casos do claude plugin eval (Fase 8)
-│       │   └── BASELINE.md, PHASE8.md, SKILL-handling-movidesk-tickets.md
+│       │   └── BASELINE.md, PHASE8.md, PHASE9.md, PHASE10.md, SKILL-handling-movidesk-tickets.md
 │       ├── DESIGN.md
 │       ├── GLOSSARIO.md
 │       ├── README.md

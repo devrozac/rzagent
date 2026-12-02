@@ -4,6 +4,8 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-02
+
 ### Added
 
 - Tarefas held-out H1–H7 nas evals da IA (`--set heldout`) e métricas de erros de tool, tokens e tempo no runner (Fase 8).

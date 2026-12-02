@@ -14,7 +14,7 @@ Marketplace de plugins de agentes da TI da ROZAC para o Claude Code.
 
 | Plugin | Versão | O que faz |
 |---|---|---|
-| [`movidesk`](plugins/movidesk/) | 0.1.0 (em construção) | Consulta, tria e atualiza chamados do Movidesk sem sair do Claude Code |
+| [`movidesk`](plugins/movidesk/) | 0.1.0 | Consulta, tria e atualiza chamados do Movidesk sem sair do Claude Code |
 
 ## Como os plugins são criados
 
@@ -22,7 +22,20 @@ Cada plugin segue o [`TEMPLATE-plano-artefatos-agentes.md`](TEMPLATE-plano-artef
 
 ## Instalação
 
-TODO (Fase 10): `claude plugin marketplace add` e `claude plugin install movidesk@rzagent`.
+Precisa de acesso de leitura a este repositório no GitHub. No Claude Code:
+
+```
+/plugin install movidesk --marketplace devrozac/rzagent
+```
+
+Ou pelo terminal:
+
+```bash
+claude plugin marketplace add devrozac/rzagent
+claude plugin install movidesk@rzagent
+```
+
+Cada plugin tem passos próprios depois de instalar (token, permissões); veja o README dele.
 
 ## Identidade visual
 

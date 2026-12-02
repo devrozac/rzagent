@@ -2,7 +2,7 @@
 
 Consulta, tria e atualiza chamados do Movidesk da TI da ROZAC sem sair do Claude Code, e transforma chamados em trabalho de desenvolvimento.
 
-> Versão 0.1.0, em construção. As seções marcadas com TODO são preenchidas nas fases seguintes do `TEMPLATE-plano-artefatos-agentes.md`.
+Versão 0.1.0. Mudanças no [CHANGELOG](CHANGELOG.md).
 
 ## Artefatos incluídos
 
@@ -18,10 +18,51 @@ Consulta, tria e atualiza chamados do Movidesk da TI da ROZAC sem sair do Claude
 - Claude Code ≥ 2.1.328
 - [`uv`](https://docs.astral.sh/uv/) instalado (resolve Python e dependências do MCP server)
 - Token pessoal da API do Movidesk
+- Acesso de leitura ao repositório [`devrozac/rzagent`](https://github.com/devrozac/rzagent) no GitHub
 
 ## Instalação
 
-TODO (Fase 10): adicionar o marketplace `rzagent` e instalar o plugin.
+No Claude Code:
+
+```
+/plugin install movidesk --marketplace devrozac/rzagent
+```
+
+Ou pelo terminal, em dois passos:
+
+```bash
+claude plugin marketplace add devrozac/rzagent
+claude plugin install movidesk@rzagent
+```
+
+Depois, preencha o token e o e-mail em `/plugin configure movidesk@rzagent` (ver [Configuração](#configuração)). O MCP server sobe sozinho na primeira sessão: o `uv` cria o ambiente Python na pasta de dados do plugin, e por isso a primeira chamada demora alguns segundos a mais.
+
+Para atualizar: `claude plugin update movidesk@rzagent` e reinicie o Claude Code.
+
+### Liberar a leitura das referências
+
+A skill `handling-movidesk-tickets` guarda o catálogo de serviços, os status e as regras de ação em `references/`, e lê esses arquivos quando precisa. O plugin instalado fica fora do projeto, então o Claude Code pede permissão a cada leitura; recusada, a skill não responde em vez de chutar um serviço. Os workflows já trazem essa permissão; a skill de conhecimento não pode trazer, porque isso faria o próprio carregamento dela pedir permissão.
+
+Para não aprovar a leitura a cada vez, adicione esta regra em `~/.claude/settings.json`:
+
+```json
+{
+  "permissions": {
+    "allow": ["Read(~/.claude/plugins/cache/rzagent/movidesk/**)"]
+  }
+}
+```
+
+A regra só libera **leitura** dos arquivos do plugin. Ela vale para qualquer versão; as escritas no Movidesk continuam pedindo permissão.
+
+### Plugins antigos de Movidesk
+
+Se você usou o `devrzc-movidesk` (marketplace `devrzc-plugins`) ou outra skill de Movidesk, desative antes: nos testes, a skill antiga disparou no lugar da `handling-movidesk-tickets` e chegou a ser carregada junto com ela, com regras diferentes.
+
+```bash
+claude plugin list                       # veja o que está instalado
+claude plugin uninstall devrzc-movidesk@devrzc-plugins
+```
 
 ## Configuração
 
@@ -66,7 +107,7 @@ Sem token configurado, os dois workflows aceitam o texto do chamado colado na co
 
 ## Evals
 
-Duas ferramentas, cada uma no que mede melhor. Resultados da Fase 8 em [`evals/PHASE8.md`](evals/PHASE8.md); baseline sem plugin em [`evals/BASELINE.md`](evals/BASELINE.md).
+Duas ferramentas, cada uma no que mede melhor. Resultados da Fase 8 em [`evals/PHASE8.md`](evals/PHASE8.md), a regressão da Fase 9 em [`evals/PHASE9.md`](evals/PHASE9.md) e o teste de instalação em [`evals/PHASE10.md`](evals/PHASE10.md); baseline sem plugin em [`evals/BASELINE.md`](evals/BASELINE.md).
 
 | Suíte | Onde | O que mede |
 |---|---|---|
@@ -88,4 +129,25 @@ O MCP server não sobe no `claude plugin eval` (não há mocks): as suítes de q
 
 ## Como contribuir
 
-TODO (Fase 10). Antes de mudar conteúdo, leia [`DESIGN.md`](DESIGN.md) e use os termos do [`GLOSSARIO.md`](GLOSSARIO.md).
+Antes de mudar conteúdo, leia o [`DESIGN.md`](DESIGN.md) (o porquê de cada artefato e as decisões D1–D8) e use os termos do [`GLOSSARIO.md`](GLOSSARIO.md).
+
+| Para mudar | Onde |
+|---|---|
+| Processo da ROZAC: status, catálogo, regras de ação | `skills/handling-movidesk-tickets/` (o `SKILL.md` e as `references/`). Os workflows leem daqui; não repita critérios neles |
+| Passos de um workflow, ou o formato da proposta e da spec | `skills/triage-ticket/` ou `skills/ticket-to-dev/`, com o template em `assets/` |
+| Tools, chamadas à API, erros | `mcp/movidesk-server/`, com o contrato no [`TOOLS.md`](mcp/movidesk-server/TOOLS.md) |
+
+Para testar sem instalar, carregue o plugin direto da pasta:
+
+```bash
+claude --plugin-dir plugins/movidesk
+```
+
+Antes de abrir o PR:
+
+1. `uv run pytest` em `mcp/movidesk-server/`, se mexeu no servidor.
+2. As suítes de [Evals](#evals) que cobrem o que você mudou, comparando com o [`PHASE8.md`](evals/PHASE8.md).
+3. `claude plugin validate plugins/movidesk --strict` e `claude plugin validate .` na raiz do repositório.
+4. Uma entrada no [`CHANGELOG.md`](CHANGELOG.md), em `[Unreleased]`.
+
+**Release:** suba a versão (semver) no `plugin.json`, na entrada do `.claude-plugin/marketplace.json` da raiz, no `metadata.version` das 3 skills e, se o servidor mudou, no `pyproject.toml` e no `__init__.py` dele. Mova o `[Unreleased]` do CHANGELOG para a versão nova e crie a tag com `claude plugin tag plugins/movidesk`, que confere se o manifesto e o marketplace concordam.

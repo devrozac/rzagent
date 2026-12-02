@@ -6,12 +6,13 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Unreleased]
 
-### Changed
+## [0.1.0] - 2026-12-02
 
-- Validação final (Fase 9): os workflows leem o catálogo e as regras de ação direto da skill de conhecimento (`${CLAUDE_PLUGIN_ROOT}`), sem repetir critérios nem checklist, e pré-aprovam essa leitura. A regra de texto puro das ações foi para `writing-actions.md`. O checklist da classificação no catálogo ganhou "nenhum campo fora dos quatro" e "módulo fora do catálogo". Data removida da linha `Urgente` × `Alta`. Saída do `dry_run` sem o termo "Prévia". GLOSSARIO: "time" (pessoas envolvidas) e "classificar" aceitos pelo contexto. Registro em `evals/PHASE9.md`.
+Primeira versão: MCP server `movidesk`, skill de conhecimento `handling-movidesk-tickets` e os workflows `/movidesk:triage-ticket` e `/movidesk:ticket-to-dev`, publicados no marketplace `rzagent`.
 
 ### Added
 
+- README com instalação pelo marketplace, a regra de permissão que libera a leitura das `references/` da skill de conhecimento, o aviso sobre plugins antigos de Movidesk e o guia de contribuição e release (Fase 10).
 - Evals da Fase 8 no formato do `claude plugin eval`: `evals/quality/` (18 casos, com Δ contra o braço sem plugin) e `evals/trigger/` (20 queries de disparo da skill). Tarefas held-out H1–H7 no runner do MCP, que agora mede também erros de tool, tokens e tempo. Resultados em `evals/PHASE8.md`.
 - Workflows `/movidesk:triage-ticket` e `/movidesk:ticket-to-dev` (Fase 5): passos numerados, checklist, loop de validação, `dry_run` → ok → aplicar e templates em `assets/`. Leitura do chamado pré-aprovada (`allowed-tools`); escritas continuam pedindo permissão.
 - Skill de conhecimento `handling-movidesk-tickets` (Fase 3): status e justificativas da ROZAC, catálogo de serviços, ações interna × pública e uso das tools `movidesk_ticket_*`, cortada às lacunas da baseline. Comparação com a baseline em `evals/SKILL-handling-movidesk-tickets.md`.
@@ -20,3 +21,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 - Scaffold do plugin (Fase 2): manifesto com `userConfig` e `network.hosts`, registro do MCP server `movidesk`, skills `handling-movidesk-tickets`, `triage-ticket` e `ticket-to-dev` como esqueleto.
 - Baseline sem artefatos em `evals/BASELINE.md` (Fase 1).
 - Arquitetura de artefatos em `DESIGN.md` (Fase 0).
+
+### Changed
+
+- Validação final (Fase 9): os workflows leem o catálogo e as regras de ação direto da skill de conhecimento (`${CLAUDE_PLUGIN_ROOT}`), sem repetir critérios nem checklist, e pré-aprovam essa leitura. A regra de texto puro das ações foi para `writing-actions.md`. O checklist da classificação no catálogo ganhou "nenhum campo fora dos quatro" e "módulo fora do catálogo". Data removida da linha `Urgente` × `Alta`. Saída do `dry_run` sem o termo "Prévia". GLOSSARIO: "time" (pessoas envolvidas) e "classificar" aceitos pelo contexto. Registro em `evals/PHASE9.md`.
