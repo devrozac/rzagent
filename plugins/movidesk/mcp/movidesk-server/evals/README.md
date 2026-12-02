@@ -1,5 +1,7 @@
 # Evals do MCP server `movidesk`
 
+> Fase 4, passo 4. Status: **aprovado em 2026-12-02 (Checkpoint 4b)**. Os pontos V1–V9 do [TOOLS.md](../TOOLS.md), que dependem do token, e o conjunto separado de tarefas ficam para a Fase 8.
+
 Tarefas multi-passo com a IA usando o servidor **real**, apontado para um Movidesk **falso**. Mede como a IA usa as tools: se escolhe a certa, monta os filtros certos, faz `dry_run`, espera o ok e reage aos erros.
 
 ## Como funciona
