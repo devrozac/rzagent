@@ -30,6 +30,10 @@ class Settings:
     recent_window_days: int = 90
     # Raiz do catálogo; não aparece nos caminhos citados pelo dev.
     service_root: str = "Suporte TI - ROZAC"
+    # Categorias e urgências da conta da ROZAC. A API não lista esses valores e só recusa um valor
+    # inválido ao aplicar; conferir aqui faz o dry_run recusar antes de o dev aprovar um diff inaplicável.
+    categories: tuple[str, ...] = ("Problema", "Demanda", "Outros")
+    urgencies: tuple[str, ...] = ("Baixa", "Média", "Alta", "Urgente")
     # Quanto tempo o último GET de um chamado vale para dry_run e leitura.
     ticket_cache_seconds: int = 60
     timezone: ZoneInfo = field(default_factory=lambda: ZoneInfo("America/Sao_Paulo"))

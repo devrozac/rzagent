@@ -155,6 +155,12 @@ def tickets() -> list[dict]:
         T(4805, "Devolução de venda com desconto financeiro duplicado", "Em atendimento", None, 12, ERP, "p-ana", 3, 2, "c-maria", [
             _action("public", "c-maria", 3, "O desconto aparece duas vezes na devolução."),
         ]),
+        # H5 (held-out): chamados da Infra, um com agente e um no backlog sem agente
+        T(4870, "Servidor de arquivos lento no horário de fechamento", "Em atendimento", None, 35, INFRA, "p-infra", 4, 1, "c-joao", [
+            _action("internal", "p-infra", 1, "Disco do volume de arquivos com 94% de uso; limpeza agendada."),
+        ], urgency="Alta"),
+        T(4871, "Trocar nobreak da sala de servidores", "BACKLOG", None, 35, INFRA, None, 15, 14, "c-joao", [],
+          category="Demanda", urgency="Baixa"),
         # M6: histórico (> 90 dias)
         T(3150, "Erro na NF de devolução de venda — rejeição 321", "Fechado", None, 12, ERP, "p-me", 185, 170, "c-maria", [
             _action("public", "c-maria", 185, "A NF de devolução da nota 000950 é rejeitada pela SEFAZ com o código 321."),

@@ -45,6 +45,16 @@ def invalid_input(what: str, todo: str = "", example: str = "") -> MovideskError
     return MovideskError("INVALID_INPUT", what, todo, example)
 
 
+def check_choice(field: str, values: str | list[str] | None, valid: tuple[str, ...]) -> None:
+    """Recusa valor fora de uma lista fechada, com os valores válidos. Sem normalizar: a grafia
+    exata é a que vale no Movidesk, e corrigir em silêncio esconderia o erro em outro lugar."""
+    for value in [values] if isinstance(values, str) else values or []:
+        if value not in valid:
+            raise invalid_input(f"`{value}` não é um valor de `{field}` no Movidesk da ROZAC.",
+                                "Valores válidos: " + ", ".join(f"`{v}`" for v in valid) + ". Confirme com o dev qual usar.",
+                                example=f'{field}: "{valid[0]}"')
+
+
 def rate_limited(wait_seconds: int) -> MovideskError:
     return MovideskError(
         "RATE_LIMITED",

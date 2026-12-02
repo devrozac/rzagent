@@ -34,7 +34,7 @@ Por que só quatro: cada tarefa medida cabe nelas, e cada tool a mais pesa no co
 
 **Identificação do chamado.** Sempre `ticket_number` (inteiro, o número que o dev vê). A `get` aceita também `protocol`. Um nome só por conceito evita o modelo mandar `id`, `ticket` ou `ticketId` a esmo.
 
-**Nomes do Movidesk em grafia exata.** Status, justificativa, equipe, categoria e urgência vão e voltam com a grafia da tela (`Aguardando – Retorno do cliente 1`). O servidor não normaliza nem corrige: quem conhece os valores é a skill, e corrigir em silêncio esconderia um erro de grafia que quebraria o filtro em outro lugar.
+**Nomes do Movidesk em grafia exata.** Status, justificativa, equipe, categoria e urgência vão e voltam com a grafia da tela (`Aguardando – Retorno do cliente 1`). O servidor não normaliza nem corrige: quem conhece os valores é a skill, e corrigir em silêncio esconderia um erro de grafia que quebraria o filtro em outro lugar. A exceção são categoria e urgência, listas fechadas e curtas da conta (`Problema`/`Demanda`/`Outros`; `Baixa`/`Média`/`Alta`/`Urgente`): o servidor recusa um valor fora delas com `INVALID_INPUT` e os valores válidos, já no `dry_run` e na busca. Sem isso, a escrita mostrava um diff que só a API recusava ao aplicar, e a busca devolvia zero chamados em silêncio (Fase 8, H4).
 
 **Serviço pelo caminho completo.** Entrada e saída usam `service_path` no formato `1 - Sistemas > Protheus - Módulos > FATURAMENTO`, o mesmo que a skill usa. O servidor converte o caminho no id do serviço (ver §5), porque a API só aceita escrever o serviço por id.
 
@@ -127,7 +127,7 @@ Sem nenhum filtro, a tool recusa (`INVALID_INPUT`) com exemplos. Listar o Movide
 
 **Resposta `detailed`:** mais `category`, `urgency`, `requesters`, `created_at` e `last_update`. Ações não vêm na busca, porque a API não as lista; para ler o histórico, use a `get`.
 
-**Erros:** `INVALID_INPUT` (data inválida, intervalo invertido, `subject_contains` curto, nenhum filtro), `AGENT_EMAIL_MISSING` (`owner: "me"` sem e-mail configurado), comuns de §7. Filtro válido sem resultado **não é erro**: devolve `count: 0` e lembra que nomes exigem a grafia exata.
+**Erros:** `INVALID_INPUT` (data inválida, intervalo invertido, `subject_contains` curto, categoria ou urgência fora da lista, nenhum filtro), `AGENT_EMAIL_MISSING` (`owner: "me"` sem e-mail configurado), comuns de §7. Filtro válido sem resultado **não é erro**: devolve `count: 0` e lembra que nomes exigem a grafia exata.
 
 ## 5. `movidesk_ticket_update`
 
@@ -169,7 +169,7 @@ Pelo menos um campo de mudança. Nenhuma lista é enviada (§2).
 
 Se nada mudar, devolve `applied: false` e `changes: []`, sem chamar o `PATCH`. Repetir uma aplicação é seguro (`idempotentHint`): o segundo `dry_run` sai vazio.
 
-**Erros:** `CONFLICT` (o `last_update` mudou desde o `dry_run`: refazer o `dry_run`), `INVALID_INPUT` (serviço inexistente, justificativa sem status, justificativa no campo de status, nada para mudar, `expected_last_update` ausente ao aplicar), `OWNER_NOT_IN_TEAM` (lista as equipes do agente), `API_REJECTED` (a API recusou: repassa a mensagem do Movidesk, ex.: justificativa obrigatória para o status), comuns de §7.
+**Erros:** `CONFLICT` (o `last_update` mudou desde o `dry_run`: refazer o `dry_run`), `INVALID_INPUT` (serviço inexistente, categoria ou urgência fora da lista, justificativa sem status, justificativa no campo de status, nada para mudar, `expected_last_update` ausente ao aplicar), `OWNER_NOT_IN_TEAM` (lista as equipes do agente), `API_REJECTED` (a API recusou: repassa a mensagem do Movidesk, ex.: justificativa obrigatória para o status), comuns de §7.
 
 ## 6. `movidesk_ticket_add_action`
 
@@ -205,7 +205,7 @@ Todo erro volta como resultado de tool com `isError: true`, um `code` estável e
 | `AGENT_EMAIL_MISSING` | `owner: "me"` sem e-mail | Configure "Seu e-mail no Movidesk" em `/plugin` → `movidesk`, ou passe o e-mail em `owner`. |
 | `UNAUTHORIZED` | 401/403 | O Movidesk recusou o token (inválido ou revogado). Gere outro no Movidesk e atualize em `/plugin`. |
 | `NOT_FOUND` | chamado inexistente nas duas rotas | Confira o número; se só tiver o assunto, use `movidesk_ticket_search` com `subject_contains`. |
-| `INVALID_INPUT` | validação local | Qual parâmetro, por quê, e um exemplo de entrada válida. |
+| `INVALID_INPUT` | validação local, inclusive a do schema da tool | Qual parâmetro, por quê, e um exemplo de entrada válida. Violações do schema (tamanho, limites, valores de `Literal`), que o SDK detecta antes da tool, saem no mesmo formato e em português, citando só os nomes dos campos (Fase 8, M6). |
 | `RATE_LIMITED` | limite local ou 429 | Limite de 10 requisições por minuto. Aguarde N s antes de chamar de novo (não repita antes, porque a API aumenta o bloqueio). |
 | `CONFLICT` | `last_update` mudou | O chamado foi alterado depois do `dry_run`. Rode o `dry_run` de novo e mostre o diff novo ao dev. |
 | `TICKET_CLOSED` | ação em `Fechado` | Ver §6. |

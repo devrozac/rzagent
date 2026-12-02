@@ -53,3 +53,18 @@ async def test_error_is_tool_result_with_code(wired, api):
     result = await srv.server.call_tool("movidesk_ticket_get", {"ticket_number": 1})
     assert result.is_error and result.structured_content["code"] == "NOT_FOUND"
     assert "[NOT_FOUND]" in result.content[0].text
+
+
+async def test_schema_violation_becomes_actionable_invalid_input(wired, api):
+    # O SDK valida o schema antes da tool e devolvia o texto cru do pydantic, em inglês (Fase 8, M6).
+    result = await srv.server.call_tool("movidesk_ticket_search", {"subject_contains": "NF"})
+    text = result.content[0].text
+    assert result.is_error and result.structured_content["code"] == "INVALID_INPUT"
+    assert text.startswith("[INVALID_INPUT]") and "`subject_contains` precisa de pelo menos 3 caracteres" in text
+    assert "pydantic" not in text and "NF" not in text and not api.calls
+
+
+async def test_schema_violation_lists_every_field(wired, api):
+    result = await srv.server.call_tool("movidesk_ticket_search", {"limit": 500, "order": "crescente"})
+    text = result.content[0].text
+    assert "`limit` precisa ser menor ou igual a 50" in text and "`order` aceita só" in text

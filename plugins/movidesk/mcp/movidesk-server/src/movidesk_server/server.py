@@ -10,13 +10,14 @@ from collections.abc import Awaitable, Callable
 from typing import Annotated, Literal, TypeVar
 
 from mcp.server.mcpserver import MCPServer
+from mcp.server.mcpserver.exceptions import ToolError
 from mcp_types import CallToolResult, TextContent, ToolAnnotations
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ValidationError
 
 from movidesk_server import __version__
 from movidesk_server.clients.movidesk import log
 from movidesk_server.config import Settings
-from movidesk_server.errors import MovideskError
+from movidesk_server.errors import MovideskError, invalid_input
 from movidesk_server.format import search_text, ticket_text, write_text
 from movidesk_server.models import SearchOut, TicketOut, WriteOut
 from movidesk_server.tools import Runtime
@@ -24,7 +25,48 @@ from movidesk_server.tools import read, write
 
 M = TypeVar("M", bound=BaseModel)
 
-server = MCPServer(
+# Mensagens dos erros de validação do schema que o modelo mais comete, no formato do TOOLS.md §7.
+_RULES = {
+    "string_too_short": lambda c: f"precisa de pelo menos {c.get('min_length')} caracteres",
+    "string_too_long": lambda c: f"aceita no máximo {c.get('max_length')} caracteres",
+    "greater_than_equal": lambda c: f"precisa ser maior ou igual a {c.get('ge')}",
+    "less_than_equal": lambda c: f"precisa ser menor ou igual a {c.get('le')}",
+    "literal_error": lambda c: f"aceita só {c.get('expected')}",
+    "missing": lambda c: "é obrigatório",
+    "int_parsing": lambda c: "precisa ser um número inteiro",
+    "int_type": lambda c: "precisa ser um número inteiro",
+    "bool_parsing": lambda c: "precisa ser true ou false",
+    "list_type": lambda c: 'precisa ser uma lista, ex.: ["valor"]',
+    "string_type": lambda c: "precisa ser texto",
+}
+
+
+def schema_error(tool: str, exc: ValidationError) -> MovideskError:
+    """Traduz o ValidationError do SDK (inglês, com links do pydantic) num INVALID_INPUT acionável.
+    Só cita os nomes dos campos e as regras, não os valores, que são dados do chamado."""
+    problems = []
+    for err in exc.errors():
+        name = ".".join(str(p) for p in err["loc"]) or "argumentos"
+        rule = _RULES.get(err["type"])
+        problems.append(f"`{name}` {rule(err.get('ctx') or {}) if rule else 'tem valor inválido (' + err['msg'] + ')'}")
+    return invalid_input(f"Parâmetros inválidos em {tool}: " + "; ".join(problems) + ".",
+                         "Corrija só esses parâmetros e chame de novo; o resto pode ficar igual.")
+
+
+class MovideskServer(MCPServer):
+    async def call_tool(self, name, arguments, context=None):  # type: ignore[override]
+        try:
+            return await super().call_tool(name, arguments, context)
+        except ToolError as exc:
+            if not isinstance(exc.__cause__, ValidationError):
+                raise
+            err = schema_error(name, exc.__cause__)
+            log("tool_error", tool=name, code=err.code)
+            return CallToolResult(is_error=True, content=[TextContent(type="text", text=err.render())],
+                                  structured_content={"code": err.code, "message": err.render()})
+
+
+server = MovideskServer(
     name="movidesk",
     version=__version__,
     instructions=(

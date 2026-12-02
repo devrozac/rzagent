@@ -6,6 +6,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ### Added
 
+- Tarefas held-out H1–H7 nas evals da IA (`--set heldout`) e métricas de erros de tool, tokens e tempo no runner (Fase 8).
 - Tarefas W1–W3 nas evals da IA, com os workflows `/movidesk:triage-ticket` e `/movidesk:ticket-to-dev` (Fase 5).
 - Tools `movidesk_ticket_get`, `movidesk_ticket_search`, `movidesk_ticket_update` e `movidesk_ticket_add_action`, conforme o [TOOLS.md](TOOLS.md) (Fase 4).
 - `dry_run` padrão e `expected_last_update` obrigatório para aplicar escritas.
@@ -16,4 +17,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ### Fixed
 
+- `update` e `search` recusam categoria e urgência fora das listas da conta com `INVALID_INPUT` e os valores válidos: o `dry_run` não mostra mais um diff que a API recusaria, e a busca não devolve zero chamados em silêncio (Fase 8, F1).
+- Violações do schema da tool (tamanho, limites, valores de `Literal`) voltam como `INVALID_INPUT` acionável em português, em vez do texto cru do pydantic (Fase 8, F2).
+- `[tool.uv] link-mode = "copy"`: o `.venv` de desenvolvimento não usa hard links, que o `claude plugin eval` recusa.
 - `update` e `add_action` recusam no `dry_run` um status com a forma de justificativa (`Aguardando – …`), em vez de mostrar um diff que a API recusaria ao aplicar.

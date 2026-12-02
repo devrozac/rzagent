@@ -38,7 +38,7 @@ Chame `movidesk:movidesk_ticket_get` com o número de `$ARGUMENTS` e `response_f
 
 ### 2. Consultar o código (só se o dev pedir)
 
-Se `$ARGUMENTS` pedir busca no código, ou o dev pedir depois, use o subagente `Explore` no repositório atual para localizar onde o comportamento descrito acontece. Peça só caminhos e trechos relevantes. Os achados entram como hipótese, com o arquivo citado, e não como causa confirmada. Sem pedido, não busque: a spec boa sai do chamado, e varrer o repo gasta tempo do dev.
+Se `$ARGUMENTS` pedir busca no código, ou o dev pedir depois, localize no repositório atual onde o comportamento descrito acontece. Quando for preciso varrer o repo (vários termos, várias pastas, leitura de muitos arquivos), delegue ao subagente `Explore` e peça só caminhos e trechos relevantes, para a varredura não encher esta conversa. Uma ou duas buscas pontuais, como um campo citado no chamado (`C6_CF`), você pode fazer direto. Os achados entram como hipótese, com o arquivo citado, e não como causa confirmada. Sem pedido, não busque: a spec boa sai do chamado, e varrer o repo gasta tempo do dev.
 
 ### 3. Preencher a spec
 

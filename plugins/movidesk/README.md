@@ -60,13 +60,31 @@ Transforma o chamado numa especificação de dev com formato fixo (contexto, rep
 /movidesk:ticket-to-dev 4821 procura no código
 ```
 
-Com "procura no código", o workflow usa o subagente `Explore` no repositório atual e cita os arquivos como hipótese. A spec fica no chat; para salvar num arquivo, peça e diga onde.
+Com "procura no código", o workflow busca no repositório atual (com o subagente `Explore` quando precisa varrer o repo; uma busca pontual vai direto) e cita os arquivos como hipótese. A spec fica no chat; para salvar num arquivo, peça e diga onde.
 
 Sem token configurado, os dois workflows aceitam o texto do chamado colado na conversa, mas não gravam nada.
 
 ## Evals
 
-TODO (Fase 8): como rodar `claude plugin eval plugins/movidesk`. A baseline está em [`evals/BASELINE.md`](evals/BASELINE.md).
+Duas ferramentas, cada uma no que mede melhor. Resultados da Fase 8 em [`evals/PHASE8.md`](evals/PHASE8.md); baseline sem plugin em [`evals/BASELINE.md`](evals/BASELINE.md).
+
+| Suíte | Onde | O que mede |
+|---|---|---|
+| Qualidade | `evals/quality/` (`claude plugin eval`) | Triagem, status e specs com o plugin × sem plugin (Δ). Graders `regex` nos valores exatos do catálogo, `llm` só onde o critério é semântico |
+| Disparo | `evals/trigger/` (`claude plugin eval`) | 10 pedidos que devem disparar `handling-movidesk-tickets` e 10 quase-acertos que não devem |
+| MCP | `mcp/movidesk-server/evals/` (runner próprio) | Tarefas multi-passo com o servidor real contra um Movidesk falso: verifica as requisições que chegam à API, não só o texto. Ver o [README](mcp/movidesk-server/evals/README.md) |
+
+```bash
+cd plugins/movidesk
+# qualidade, com o braço sem plugin (Δ); juiz Sonnet porque o Haiku reprova respostas certas
+claude plugin eval . --tag quality --runs 2 --model claude-haiku-5-5 --judge-model sonnet --max-cost-usd 2
+# disparo: um braço só (sem plugin a skill nunca dispara)
+claude plugin eval . --tag trigger --runs 2 --ablation none --model claude-haiku-5-5
+# MCP: tarefas de ajuste (main), held-out ou todas
+cd mcp/movidesk-server && uv run python evals/agent/run_agent_evals.py --model haiku --set all --runs 2
+```
+
+O MCP server não sobe no `claude plugin eval` (não há mocks): as suítes de qualidade e disparo medem a skill sem as tools, como a baseline. O `.venv` de desenvolvimento usa cópias em vez de hard links (`[tool.uv] link-mode = "copy"`), porque o `plugin eval` recusa plugins com arquivos de mais de um nome.
 
 ## Como contribuir
 

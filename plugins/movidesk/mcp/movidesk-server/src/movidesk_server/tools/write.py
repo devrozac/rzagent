@@ -10,7 +10,7 @@ from __future__ import annotations
 import html
 from typing import Any, Literal
 
-from movidesk_server.errors import MovideskError, conflict, invalid_input
+from movidesk_server.errors import MovideskError, check_choice, conflict, invalid_input
 from movidesk_server.format import is_closed, owner_label, service_path
 from movidesk_server.models import Change, WriteActionOut, WriteOut
 from movidesk_server.tools import Runtime
@@ -93,6 +93,8 @@ async def ticket_update(
 ) -> WriteOut:
     if all(v is None for v in (status, justification, service_path_, category, urgency, team, owner)):
         raise invalid_input("Nada para mudar: informe pelo menos um campo.", example='urgency: "Alta"')
+    check_choice("category", category, rt.settings.categories)
+    check_choice("urgency", urgency, rt.settings.urgencies)
     ticket, _ = await _load(rt, ticket_number, dry_run, expected_last_update)
 
     body: dict[str, Any] = {}

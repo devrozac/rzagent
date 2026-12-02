@@ -198,3 +198,12 @@ async def test_add_action_text_limits(rt, api):
             await write.ticket_add_action(rt, ticket_number=4821, type="internal", text=text)
         assert exc.value.code == "INVALID_INPUT"
     assert not api.calls
+
+
+@pytest.mark.parametrize("field,value", [("urgency", "Crítica"), ("urgency", "alta"), ("category", "Incidente")])
+async def test_update_rejects_value_outside_closed_list_in_dry_run(rt, api, field, value):
+    # Sem isto, o dry_run mostra um diff com o valor inválido e só a API recusa ao aplicar (Fase 8, H4).
+    with pytest.raises(MovideskError) as exc:
+        await write.ticket_update(rt, ticket_number=4821, **{field: value})
+    assert exc.value.code == "INVALID_INPUT" and not api.calls
+    assert "`Urgente`" in exc.value.render() if field == "urgency" else "`Problema`" in exc.value.render()

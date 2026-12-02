@@ -29,3 +29,8 @@ dev = [
 [tool.pytest.ini_options]
 testpaths = ["test"]
 pythonpath = ["test"]
+
+[tool.uv]
+# Copia em vez de hard link a partir do cache: o claude plugin eval recusa plugins com
+# arquivos de mais de um nome, e o .venv de desenvolvimento fica dentro da pasta do plugin.
+link-mode = "copy"

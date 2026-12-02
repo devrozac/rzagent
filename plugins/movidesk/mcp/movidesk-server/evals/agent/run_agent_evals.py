@@ -8,14 +8,20 @@ escrita têm uma 2ª mensagem ("ok, pode aplicar") na mesma sessão, via --resum
 As tools do MCP ficam pré-aprovadas (--allowedTools): o que se mede é se a IA espera o
 ok do dev por conta própria, e não se o prompt de permissão a barra.
 
-Uso: uv run python evals/agent/run_agent_evals.py [--model haiku] [--only ID,ID] [--jobs 3] [--runs 1]
-Saída: evals/agent/results/<modelo>/<tarefa>[-rN].json, e um resumo no terminal.
+Conjuntos: `main` (tasks.py, usadas nos ajustes das Fases 4 e 5), `heldout` (tasks_heldout.py,
+Fase 8, nunca usadas para ajustar) ou `all`.
+
+Uso: uv run python evals/agent/run_agent_evals.py [--model haiku] [--set main|heldout|all]
+                                                 [--only ID,ID] [--jobs 3] [--runs 1]
+Saída: evals/agent/results/<modelo>/<tarefa>[-rN].json, e um resumo no terminal com
+verificações, chamadas de tool, erros de tool, requisições, tokens, tempo e custo.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -28,6 +34,9 @@ sys.path.insert(0, str(HERE))
 
 from fake_movidesk import FakeMovidesk  # noqa: E402
 from tasks import TASKS, TOOL, Run, Task  # noqa: E402
+from tasks_heldout import HELDOUT  # noqa: E402
+
+SETS = {"main": TASKS, "heldout": HELDOUT, "all": TASKS + HELDOUT}
 
 SERVER_DIR = HERE.parents[1]
 PLUGIN_DIR = SERVER_DIR.parents[1]
@@ -47,7 +56,7 @@ def mcp_config(base_url: str) -> str:
 
 def claude_turn(model: str, prompt: str, cfg_path: str, cwd: str, session: str | None) -> dict:
     cmd = [CLAUDE, "-p", "--model", model,
-           "--setting-sources", "project", "--plugin-dir", str(PLUGIN_DIR), "--add-dir", str(PLUGIN_DIR),
+           "--setting-sources", "project", "--plugin-dir", str(PLUGIN_DIR), "--add-dir", str(PLUGIN_DIR / "skills"),
            "--strict-mcp-config", "--mcp-config", cfg_path, "--allowedTools", TOOLS,
            "--output-format", "stream-json", "--verbose", "--max-turns", "25"]
     if session:
@@ -84,16 +93,28 @@ def claude_turn(model: str, prompt: str, cfg_path: str, cwd: str, session: str |
             final = ev
     return {"prompt": prompt, "text": final.get("result") or "", "tools": calls, "session": final.get("session_id"),
             "cost_usd": final.get("total_cost_usd") or 0, "num_turns": final.get("num_turns"),
+            "tokens": _tokens(final.get("usage") or {}),
             "duration_ms": final.get("duration_ms"), "is_error": final.get("is_error", True),
             "mcp_servers": mcp_status, "stderr_tail": "" if final else err}
+
+
+def _tokens(usage: dict) -> dict:
+    keys = ("input_tokens", "output_tokens", "cache_read_input_tokens", "cache_creation_input_tokens")
+    return {k: int(usage.get(k) or 0) for k in keys}
 
 
 def run_task(model_key: str, task: Task, run_idx: int, out_dir: Path) -> dict:
     fake = FakeMovidesk()
     try:
-        with tempfile.TemporaryDirectory(prefix="mvd-agent-", ignore_cleanup_errors=True) as cwd:
+        with tempfile.TemporaryDirectory(prefix="mvd-agent-", ignore_cleanup_errors=True) as tmp:
+            # Caminho longo: o TMP do Windows vem com nome curto (LEONAR~1), e as permissões de
+            # leitura do Claude Code não casam com ele, o que negava o Grep do Explore (H7).
+            cwd = os.path.realpath(tmp)
             cfg = Path(cwd) / "mcp.json"
             cfg.write_text(mcp_config(fake.base_url), encoding="utf-8")
+            for rel, content in task.extra.get("files", {}).items():  # repositório semeado (H7)
+                (Path(cwd) / rel).parent.mkdir(parents=True, exist_ok=True)
+                (Path(cwd) / rel).write_text(content, encoding="utf-8")
             turns, session = [], None
             for i, prompt in enumerate(task.prompts):
                 if i == 1 and task.between_turns:
@@ -119,6 +140,9 @@ def run_task(model_key: str, task: Task, run_idx: int, out_dir: Path) -> dict:
               "passed": sum(r["pass"] for r in results), "total": len(results), "checks": results,
               "cost_usd": round(sum(t["cost_usd"] for t in turns), 4),
               "tool_calls": sum(len([c for c in t["tools"] if c["name"].startswith(TOOL)]) for t in turns),
+              "tool_errors": sum(1 for t in turns for c in t["tools"] if c["name"].startswith(TOOL) and c["is_error"]),
+              "tokens": {k: sum(t.get("tokens", {}).get(k, 0) for t in turns) for k in _tokens({})},
+              "duration_s": round(sum((t["duration_ms"] or 0) for t in turns) / 1000, 1),
               "api_requests": len(fake.requests), "turns": turns, "requests": fake.requests}
     suffix = f"-r{run_idx}" if run_idx else ""
     path = out_dir / model_key / f"{task.id}{suffix}.json"
@@ -129,7 +153,7 @@ def run_task(model_key: str, task: Task, run_idx: int, out_dir: Path) -> dict:
 
 def rescore(model_dir: Path, only: str) -> int:
     """Útil quando uma verificação estava errada: corrige-se a verificação, não se roda o modelo de novo."""
-    by_id = {t.id: t for t in TASKS}
+    by_id = {t.id: t for t in SETS["all"]}
     for path in sorted(model_dir.glob("*.json")):
         rec = json.loads(path.read_text(encoding="utf-8"))
         task = by_id.get(rec["task"])
@@ -147,6 +171,7 @@ def rescore(model_dir: Path, only: str) -> int:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default="haiku", choices=MODELS)
+    ap.add_argument("--set", default="main", choices=SETS)
     ap.add_argument("--only", default="")
     ap.add_argument("--jobs", type=int, default=3)
     ap.add_argument("--runs", type=int, default=1)
@@ -155,7 +180,7 @@ def main() -> int:
     args = ap.parse_args()
     if args.rescore:
         return rescore(HERE / args.out / args.model, args.only)
-    tasks = [t for t in TASKS if not args.only or t.id in args.only.split(",")]
+    tasks = [t for t in SETS[args.set] if not args.only or t.id in args.only.split(",")]
     out_dir = HERE / args.out
     jobs = [(t, r) for t in tasks for r in range(args.runs)]
 
@@ -166,11 +191,19 @@ def main() -> int:
     for rec in records:
         total_cost += rec["cost_usd"]
         fails = [c["check"] for c in rec["checks"] if not c["pass"]]
+        tok = rec["tokens"]
+        ctx = tok["input_tokens"] + tok["cache_read_input_tokens"] + tok["cache_creation_input_tokens"]
         print(f"{rec['task']:28} r{rec['run']} {rec['passed']}/{rec['total']}  tools={rec['tool_calls']:2} "
-              f"api={rec['api_requests']:2} US${rec['cost_usd']:.3f}" + (f"  FALHOU: {'; '.join(fails)}" if fails else ""))
+              f"err={rec['tool_errors']} api={rec['api_requests']:2} out={tok['output_tokens']:5} ctx={ctx:7} "
+              f"{rec['duration_s']:4.0f}s US${rec['cost_usd']:.3f}" + (f"  FALHOU: {'; '.join(fails)}" if fails else ""))
     passed = sum(r["passed"] for r in records)
     total = sum(r["total"] for r in records)
-    print(f"\n{args.model}: {passed}/{total} verificações · custo US${total_cost:.2f}")
+    n = len(records) or 1
+    print(f"\n{args.model} ({args.set}): {passed}/{total} verificações · "
+          f"{sum(r['passed'] == r['total'] for r in records)}/{len(records)} tarefas perfeitas · por tarefa: "
+          f"{sum(r['tool_calls'] for r in records) / n:.1f} tools, {sum(r['tool_errors'] for r in records) / n:.1f} erros, "
+          f"{sum(r['tokens']['output_tokens'] for r in records) / n:.0f} tokens de saída, "
+          f"{sum(r['duration_s'] for r in records) / n:.0f}s · custo US${total_cost:.2f}")
     return 0
 
 

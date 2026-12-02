@@ -7,7 +7,7 @@ from typing import Literal
 
 from movidesk_server import odata
 from movidesk_server.clients.movidesk import HISTORY, RECENT
-from movidesk_server.errors import invalid_input
+from movidesk_server.errors import check_choice, invalid_input
 from movidesk_server.format import ticket_out, ticket_row
 from movidesk_server.models import SearchOut, TicketOut
 from movidesk_server.tools import Runtime, not_found
@@ -64,6 +64,9 @@ async def ticket_search(
     for lo, hi in (("created_after", "created_before"), ("updated_after", "updated_before")):
         if bounds[lo] and bounds[hi] and bounds[lo] > bounds[hi]:
             raise invalid_input(f"Intervalo invertido: `{lo}` é depois de `{hi}`.")
+    # Um valor fora da lista não é erro da API: devolveria zero resultados e pareceria "nenhum chamado".
+    check_choice("category", category, rt.settings.categories)
+    check_choice("urgency", urgency, rt.settings.urgencies)
     if subject_contains is not None and len(subject_contains.strip()) < 3:
         raise invalid_input("`subject_contains` precisa de pelo menos 3 caracteres.", example='subject_contains: "devolução"')
 

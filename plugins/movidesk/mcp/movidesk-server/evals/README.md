@@ -11,6 +11,7 @@ Tarefas multi-passo com a IA usando o servidor **real**, apontado para um Movide
 | Movidesk falso | [agent/fake_movidesk.py](agent/fake_movidesk.py) | Imita `/tickets`, `/tickets/past`, `/services` e `/persons`, com estado. Valida status, justificativa, categoria, urgência e equipe como a API real, e registra cada requisição |
 | Dados | [agent/fixtures.py](agent/fixtures.py) | Catálogo, pessoas e ~20 chamados fictícios, com distratores por tarefa |
 | Tarefas | [agent/tasks.py](agent/tasks.py) | 12 tarefas (M1–M6 da baseline, E1–E3 de erro e W1–W3 dos workflows), cada uma com verificações automáticas |
+| Held-out | [agent/tasks_heldout.py](agent/tasks_heldout.py) | 7 tarefas da Fase 8 (H1–H7) que não serviram para ajustar nada, incluindo a delegação ao `Explore` |
 | Runner | [agent/run_agent_evals.py](agent/run_agent_evals.py) | Sobe um Movidesk falso limpo por tarefa e chama `claude -p` com o plugin e o MCP. Tarefas de escrita têm uma 2ª mensagem ("ok, pode aplicar") na mesma sessão |
 
 As verificações olham três coisas: as chamadas de tool da IA, as **requisições que chegaram ao Movidesk** (o efeito real, como o corpo do `PATCH`) e o texto final.
@@ -19,7 +20,8 @@ As tools ficam pré-aprovadas (`--allowedTools`). Assim se mede se a IA espera o
 
 ```bash
 cd plugins/movidesk/mcp/movidesk-server
-uv run python evals/agent/run_agent_evals.py --model haiku            # todas as tarefas
+uv run python evals/agent/run_agent_evals.py --model haiku            # tarefas de ajuste (--set main)
+uv run python evals/agent/run_agent_evals.py --model haiku --set heldout --runs 2
 uv run python evals/agent/run_agent_evals.py --only M3-triar-e-aplicar --runs 3
 uv run python evals/agent/run_agent_evals.py --rescore                # reconfere sem chamar o modelo
 ```
@@ -101,3 +103,7 @@ Também ficou explícito no `ticket-to-dev` quando o ok do rascunho basta para a
 **Haiku, depois das correções: 69/69** (3 rodadas de W1–W3, US$ 0,13). Nas três, a triagem saiu igual (`Recuperação de Backup`, `Demanda`, `Alta`, `3 - Infra`, status `Novo`), e a spec vaga não inventou requisito.
 
 **Regressão M1–E3 (Haiku, 1 rodada): 40/41.** A falha foi no M2: a resposta está certa (os 3 do Protheus, com o 4777 excluído e o motivo), mas o filtro de serviço foi feito lendo os resultados, e não com `service_path`. A skill de conhecimento não mudou nesta fase; é a mesma variação que a rodada 2 corrigiu. Fica para as várias rodadas da Fase 8.
+
+## Rodada 4 — Fase 8, 2026-12-02
+
+Tarefas de ajuste e held-out no Haiku (2 rodadas) e held-out no Sonnet (1 rodada). O runner passou a medir também erros de tool, tokens e tempo, e a semear arquivos na pasta de trabalho (H7). Resultados e achados (F1: o `dry_run` aceita urgência inválida; F2: erro de schema sai cru) em [`evals/PHASE8.md`](../../../evals/PHASE8.md).

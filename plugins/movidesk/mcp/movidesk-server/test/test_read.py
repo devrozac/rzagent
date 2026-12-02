@@ -207,3 +207,10 @@ async def test_search_invalid_dates(rt):
     with pytest.raises(MovideskError) as exc:
         await read.ticket_search(rt, created_after="2026-06-02", created_before="2026-06-01")
     assert "invertido" in exc.value.render()
+
+
+async def test_search_rejects_value_outside_closed_list(rt, api):
+    # Na API, um valor inexistente não é erro: volta zero chamados, como se não houvesse nenhum.
+    with pytest.raises(MovideskError) as exc:
+        await read.ticket_search(rt, urgency=["Alta", "Crítica"])
+    assert exc.value.code == "INVALID_INPUT" and "`Crítica`" in exc.value.render() and not api.calls
