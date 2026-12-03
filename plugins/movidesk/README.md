@@ -143,11 +143,34 @@ Para testar sem instalar, carregue o plugin direto da pasta:
 claude --plugin-dir plugins/movidesk
 ```
 
-Antes de abrir o PR:
+### O que o CI confere
 
-1. `uv run pytest` em `mcp/movidesk-server/`, se mexeu no servidor.
-2. As suítes de [Evals](#evals) que cobrem o que você mudou, comparando com o [`PHASE8.md`](evals/PHASE8.md).
-3. `claude plugin validate plugins/movidesk --strict` e `claude plugin validate .` na raiz do repositório.
-4. Uma entrada no [`CHANGELOG.md`](CHANGELOG.md), em `[Unreleased]`.
+Todo PR e todo push na `main` rodam o workflow [CI](../../.github/workflows/ci.yml), sem modelo e sem gastar token:
 
-**Release:** suba a versão (semver) no `plugin.json`, na entrada do `.claude-plugin/marketplace.json` da raiz, no `metadata.version` das 3 skills e, se o servidor mudou, no `pyproject.toml` e no `__init__.py` dele. Mova o `[Unreleased]` do CHANGELOG para a versão nova e crie a tag com `claude plugin tag plugins/movidesk`, que confere se o manifesto e o marketplace concordam.
+| Job | Checagens |
+|---|---|
+| `checks` | `claude plugin validate .` e `claude plugin validate plugins/movidesk --strict`; versões iguais no marketplace, no `plugin.json` e nas skills, e no `pyproject.toml` × `__init__.py` do servidor (`scripts/check_versions.py`); entrada em `[Unreleased]` se o PR muda `plugins/movidesk/` (`scripts/check_changelog.py`); segredos no histórico (gitleaks) |
+| `mcp-server` | `uv sync --locked`, `ruff check`, `pytest` e o smoke pelo protocolo, no Python 3.10 (o piso do `requires-python`). O teste de integração é pulado: nenhum token do Movidesk vai para o CI |
+
+O repositório está no plano Free, sem proteção de branch: o check é um sinal no PR e não bloqueia o merge. Não faça merge com ele vermelho.
+
+Antes de abrir o PR, rode localmente o que o CI vai conferir:
+
+1. Em `mcp/movidesk-server/`, se mexeu no servidor: `uv run ruff check`, `uv run pytest` e `uv run python scripts/smoke_stdio.py`.
+2. Na raiz: `claude plugin validate .`, `claude plugin validate plugins/movidesk --strict` e `python scripts/check_versions.py`.
+3. Uma entrada no [`CHANGELOG.md`](CHANGELOG.md), em `[Unreleased]`.
+4. As suítes de [Evals](#evals) que cobrem o que você mudou, comparando com o [`PHASE8.md`](evals/PHASE8.md): pelo GitHub (abaixo) ou na sua máquina.
+
+### Evals pelo GitHub
+
+Actions → **Evals** → *Run workflow*. Escolha a suíte (`trigger`, `quality`, `mcp` ou `all`), o modelo (padrão `claude-haiku-5-5`) e o teto de custo por suíte (padrão US$ 1). O workflow roda 1 vez cada caso, sem o braço "sem plugin", e falha se algum caso cair. O placar vai para o resumo da execução, e os resultados vão como artifact. A rodada `all` sai por cerca de US$ 0,40, e a `trigger` por cerca de US$ 0,06.
+
+A cobrança vai para a `ANTHROPIC_API_KEY` do repositório (Console da Anthropic), e não para o limite semanal da sua assinatura. Rodar na máquina continua valendo, com os comandos de [Evals](#evals), mas aí o gasto sai da sua assinatura.
+
+### Release
+
+1. Num PR, suba a versão (semver) no `plugin.json`, na entrada do `.claude-plugin/marketplace.json` da raiz, no `metadata.version` das 3 skills e, se o servidor mudou, no `pyproject.toml` e no `__init__.py` dele. Mova o `[Unreleased]` do CHANGELOG para `## [X.Y.Z] - AAAA-MM-DD`. O CI confere se as versões batem.
+2. O merge na `main` já publica: quem tem o marketplace `rzagent` recebe a versão nova.
+3. Actions → **Release** → *Run workflow*, com o plugin e `dry_run` ligado: confere as versões, a seção do CHANGELOG e se a tag ainda não existe. Depois, rode de novo com `dry_run` desligado: o workflow cria e envia a tag `movidesk--vX.Y.Z` e publica o GitHub Release com as notas do CHANGELOG.
+
+Sem o GitHub, o mesmo vale na máquina: `python scripts/check_versions.py --release movidesk` e depois `claude plugin tag plugins/movidesk --push`, que confere se o manifesto e o marketplace concordam.

@@ -6,6 +6,17 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Unreleased]
 
+### Added
+
+- CI no GitHub Actions, sem gastar token: validação do marketplace e do plugin, versões iguais em todos os arquivos (`scripts/check_versions.py`), entrada no CHANGELOG (`scripts/check_changelog.py`), gitleaks, e `ruff`, `pytest` e o smoke do servidor no Python 3.10.
+- Workflows manuais: `Evals` (Haiku, 1 rodada, sem o braço "sem plugin", com teto de custo, pagos pela `ANTHROPIC_API_KEY`) e `Release` (confere as versões, cria a tag e publica o GitHub Release com as notas do CHANGELOG).
+- `ruff` no grupo `dev` do servidor, com as correções que ele apontou.
+
+### Changed
+
+- `smoke_stdio.py` sai com código 1 se a chamada não voltar como erro `TOKEN_MISSING`, e `run_agent_evals.py` sai com 1 se alguma verificação falhar. Antes, os dois sempre saíam com 0, e o CI não perceberia uma falha.
+- README: "Como contribuir" mostra o que o CI confere e como rodar as evals e o release pelo GitHub.
+
 ## [0.1.0] - 2026-12-02
 
 Primeira versão: MCP server `movidesk`, skill de conhecimento `handling-movidesk-tickets` e os workflows `/movidesk:triage-ticket` e `/movidesk:ticket-to-dev`, publicados no marketplace `rzagent`.

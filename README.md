@@ -8,6 +8,8 @@
 
 # rzagent
 
+[![CI](https://github.com/devrozac/rzagent/actions/workflows/ci.yml/badge.svg)](https://github.com/devrozac/rzagent/actions/workflows/ci.yml)
+
 Marketplace de plugins de agentes da TI da ROZAC para o Claude Code.
 
 ## Plugins
