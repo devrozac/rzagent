@@ -1,0 +1,109 @@
+# Evals com modelo, só pelo botão "Run workflow". Paga pela ANTHROPIC_API_KEY (Console),
+# não pelo limite semanal da assinatura. Haiku, 1 rodada, sem o braço "sem plugin".
+name: Evals
+
+on:
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: "Suíte (trigger é a mais barata)"
+        type: choice
+        options: [trigger, quality, mcp, all]
+        default: trigger
+      model:
+        description: "Modelo"
+        type: string
+        default: claude-haiku-5-5
+      max_cost_usd:
+        description: "Teto de custo por suíte do claude plugin eval (US$)"
+        type: string
+        default: "1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: evals
+  cancel-in-progress: false
+
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      SUITE: ${{ inputs.suite }}
+      MODEL: ${{ inputs.model }}
+      MAX_COST: ${{ inputs.max_cost_usd }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Instala o Claude Code CLI e o sandbox
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq bubblewrap socat
+          npm install -g @anthropic-ai/claude-code
+
+      - name: Disparo (trigger)
+        if: inputs.suite == 'trigger' || inputs.suite == 'all'
+        working-directory: plugins/movidesk
+        run: |
+          set -o pipefail
+          mkdir -p evals/results
+          claude plugin eval . --tag trigger --runs 1 --ablation none --model "$MODEL" \
+            --no-publish --trust-plugin --max-cost-usd "$MAX_COST" \
+            --output-dir evals/results/ci-trigger --report evals/results/ci-trigger/report.html \
+            2>&1 | tee evals/results/trigger.log
+
+      - name: Qualidade (quality)
+        if: inputs.suite == 'quality' || inputs.suite == 'all'
+        working-directory: plugins/movidesk
+        # Juiz Sonnet: o Haiku como juiz reprova respostas certas (ver README, Evals).
+        run: |
+          set -o pipefail
+          mkdir -p evals/results
+          claude plugin eval . --tag quality --runs 1 --ablation none --model "$MODEL" --judge-model sonnet \
+            --no-publish --trust-plugin --max-cost-usd "$MAX_COST" \
+            --output-dir evals/results/ci-quality --report evals/results/ci-quality/report.html \
+            2>&1 | tee evals/results/quality.log
+
+      - uses: astral-sh/setup-uv@v7
+        if: inputs.suite == 'mcp' || inputs.suite == 'all'
+        with:
+          python-version: "3.10"
+          enable-cache: true
+          cache-dependency-glob: plugins/movidesk/mcp/movidesk-server/uv.lock
+
+      - name: MCP (contra o Movidesk falso)
+        if: inputs.suite == 'mcp' || inputs.suite == 'all'
+        working-directory: plugins/movidesk/mcp/movidesk-server
+        run: |
+          set -o pipefail
+          # o runner aceita só o apelido do modelo
+          case "$MODEL" in *opus*) key=opus ;; *sonnet*) key=sonnet ;; *) key=haiku ;; esac
+          uv sync --locked
+          mkdir -p evals/agent/results
+          uv run python evals/agent/run_agent_evals.py --model "$key" --set main --runs 1 \
+            2>&1 | tee evals/agent/results/mcp.log
+
+      - name: Placar no summary
+        if: always()
+        run: |
+          {
+            echo "## Evals: \`$SUITE\` com \`$MODEL\`"
+            for log in plugins/movidesk/evals/results/*.log plugins/movidesk/mcp/movidesk-server/evals/agent/results/*.log; do
+              [ -f "$log" ] || continue
+              echo "### $(basename "$log" .log)"
+              echo '```'
+              tail -n 40 "$log"
+              echo '```'
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: evals-${{ inputs.suite }}-${{ github.run_number }}
+          path: |
+            plugins/movidesk/evals/results/
+            plugins/movidesk/mcp/movidesk-server/evals/agent/results/
+          if-no-files-found: ignore
