@@ -1,0 +1,76 @@
+# Release manual de um plugin: confere as versões e o CHANGELOG, cria e envia a tag
+# <plugin>--v<versão> e publica o GitHub Release com as notas do CHANGELOG.
+# A mudança de versão vem antes, num PR revisado; o merge na main já é o que publica
+# para quem tem o marketplace instalado. Este workflow marca o commit da versão.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      plugin:
+        description: "Plugin"
+        type: choice
+        options: [movidesk]
+      dry_run:
+        description: "Só mostrar o que seria feito"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PLUGIN: ${{ inputs.plugin }}
+      DRY_RUN: ${{ inputs.dry_run }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0 # as tags existentes entram na checagem
+
+      - name: Instala o Claude Code CLI
+        run: npm install -g @anthropic-ai/claude-code
+
+      - name: Confere versões e CHANGELOG
+        id: version
+        run: echo "version=$(python3 scripts/check_versions.py --release "$PLUGIN")" >> "$GITHUB_OUTPUT"
+
+      - name: Configura o git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Tag
+        run: |
+          if [ "$DRY_RUN" = "true" ]; then
+            claude plugin tag "plugins/$PLUGIN" -m "$PLUGIN %s" --dry-run
+          else
+            claude plugin tag "plugins/$PLUGIN" -m "$PLUGIN %s" --push
+          fi
+
+      - name: Notas do CHANGELOG
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          awk -v v="$VERSION" '
+            index($0, "## [" v "]") == 1 { on = 1; next }
+            on && /^## \[/ { exit }
+            on { print }
+          ' "plugins/$PLUGIN/CHANGELOG.md" > release-notes.md
+          echo "## Notas de $PLUGIN $VERSION" >> "$GITHUB_STEP_SUMMARY"
+          cat release-notes.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: GitHub Release
+        if: inputs.dry_run == false
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: gh release create "${PLUGIN}--v${VERSION}" --title "$PLUGIN $VERSION" --notes-file release-notes.md --verify-tag
