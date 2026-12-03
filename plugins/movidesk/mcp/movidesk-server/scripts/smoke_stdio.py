@@ -12,7 +12,7 @@ from mcp.client.session import ClientSession
 from mcp.client.stdio import StdioServerParameters, stdio_client
 
 
-async def main() -> None:
+async def main() -> int:
     # As mensagens têm "→" e acentos; o console do Windows (cp1252) quebraria o print.
     sys.stdout.reconfigure(encoding="utf-8")
     env = {k: v for k, v in os.environ.items() if not k.startswith("MOVIDESK_")}
@@ -24,6 +24,12 @@ async def main() -> None:
         print("tools:", [t.name for t in tools.tools])
         result = await session.call_tool("movidesk_ticket_get", {"ticket_number": 4821})
         print("is_error:", result.is_error, "| structured:", result.structured_content)
+    structured = result.structured_content if isinstance(result.structured_content, dict) else {}
+    if result.is_error and structured.get("code") == "TOKEN_MISSING":
+        print("OK: TOKEN_MISSING, como esperado")
+        return 0
+    print("FALHOU: a chamada deveria voltar como erro TOKEN_MISSING", file=sys.stderr)
+    return 1
 
 
-asyncio.run(main())
+sys.exit(asyncio.run(main()))

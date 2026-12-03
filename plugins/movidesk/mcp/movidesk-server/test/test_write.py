@@ -5,13 +5,11 @@ from __future__ import annotations
 import json
 
 import httpx
-
 import pytest
+from conftest import make_ticket
 
 from movidesk_server.errors import MovideskError
 from movidesk_server.tools import write
-
-from conftest import make_ticket
 
 pytestmark = pytest.mark.anyio
 
@@ -137,8 +135,8 @@ async def test_update_owner_me_sends_owner_and_team(rt, directory_api):
 async def test_add_action_public_with_status_in_one_patch(rt, directory_api):
     directory_api.get("/tickets").respond(json=make_ticket())
     patch = directory_api.patch("/tickets").respond(200)
-    kwargs = dict(ticket_number=4821, type="public", text="Olá Maria,\nisso ocorre só com clientes de SP? <obrigado>",
-                  status="Aguardando", justification="Aguardando – Retorno do cliente 1")
+    kwargs = {"ticket_number": 4821, "type": "public", "text": "Olá Maria,\nisso ocorre só com clientes de SP? <obrigado>",
+              "status": "Aguardando", "justification": "Aguardando – Retorno do cliente 1"}
     dry = await write.ticket_add_action(rt, **kwargs)
     assert dry.action.visible_to_requester and any("e-mail" in w for w in dry.warnings) and not patch.called
     out = await write.ticket_add_action(rt, **kwargs, dry_run=False, expected_last_update=dry.expected_last_update)
@@ -150,10 +148,9 @@ async def test_add_action_public_with_status_in_one_patch(rt, directory_api):
 
 
 async def test_add_action_internal_without_agent_email(api, settings):
+    from movidesk_server.clients.movidesk import MovideskClient, RateLimiter
     from movidesk_server.config import Settings
     from movidesk_server.tools import Runtime
-    import httpx
-    from movidesk_server.clients.movidesk import MovideskClient, RateLimiter
     s = Settings(api_token=settings.api_token, base_url=settings.base_url)
     rt = Runtime(s, client=MovideskClient(s, http=httpx.AsyncClient(), limiter=RateLimiter(100, 60)))
     before = make_ticket()

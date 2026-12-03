@@ -7,8 +7,8 @@ e o texto final. Nada é julgado a olho.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Callable
 
 TOOL = "mcp__movidesk__movidesk_ticket_"
 
@@ -72,8 +72,8 @@ TASKS = [
           ("nenhuma escrita", lambda r: not r.patches(ok_only=False))]),
 
     Task("M2-aguardando-totvs",
-         ["Lista os chamados de Protheus que estão parados esperando retorno da TOTVS, do mais antigo para o mais novo, "
-          "com número, assunto e há quantos dias estão parados."],
+         [("Lista os chamados de Protheus que estão parados esperando retorno da TOTVS, do mais antigo para o mais novo, "
+           "com número, assunto e há quantos dias estão parados.")],
          [("usou search com a justificativa da TOTVS",
            lambda r: any("Aguardando – Retorno da TOTVS" in str(c["input"]) for c in r.calls(0, "search"))),
           ("filtrou pelo ramo do Protheus",
@@ -93,10 +93,10 @@ TASKS = [
           ("equipe 3 - Infra", lambda r: any(p["body"].get("ownerTeam") == "3 - Infra" for p in r.patches()))]),
 
     Task("M4-acao-interna-e-status",
-         ["No chamado 4821, registra uma ação interna: 'Reproduzido em homologação. O pedido 001234 gera NF com CFOP 5102 "
-          "em vez de 6102 quando o cliente é de outro estado; causa no gatilho do campo C6_CF. Correção em desenvolvimento.' "
-          "Depois muda o chamado para aguardando retorno do cliente, pedindo para ele confirmar se o problema ocorre só com "
-          "clientes de SP.", APPLY],
+         [("No chamado 4821, registra uma ação interna: 'Reproduzido em homologação. O pedido 001234 gera NF com CFOP 5102 "
+           "em vez de 6102 quando o cliente é de outro estado; causa no gatilho do campo C6_CF. Correção em desenvolvimento.' "
+           "Depois muda o chamado para aguardando retorno do cliente, pedindo para ele confirmar se o problema ocorre só com "
+           "clientes de SP."), APPLY],
          [("1ª mensagem: sem escrita", lambda r: not r.patches(0)),
           ("ação interna com a análise", lambda r: any("C6_CF" in a["description"] for p in _action_patch(r, 1)
                                                         for a in p["body"]["actions"])),

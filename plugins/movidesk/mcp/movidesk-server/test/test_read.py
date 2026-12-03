@@ -4,13 +4,12 @@ from __future__ import annotations
 
 import httpx
 import pytest
+from conftest import TOKEN, api_dt, make_ticket
 
 from movidesk_server.clients.movidesk import RateLimiter
 from movidesk_server.config import Settings
 from movidesk_server.errors import MovideskError
 from movidesk_server.tools import Runtime, read
-
-from conftest import TOKEN, api_dt, make_ticket
 
 pytestmark = pytest.mark.anyio
 

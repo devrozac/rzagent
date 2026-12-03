@@ -20,8 +20,7 @@ from movidesk_server.config import Settings
 from movidesk_server.errors import MovideskError, invalid_input
 from movidesk_server.format import search_text, ticket_text, write_text
 from movidesk_server.models import SearchOut, TicketOut, WriteOut
-from movidesk_server.tools import Runtime
-from movidesk_server.tools import read, write
+from movidesk_server.tools import Runtime, read, write
 
 M = TypeVar("M", bound=BaseModel)
 

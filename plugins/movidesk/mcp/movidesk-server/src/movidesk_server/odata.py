@@ -10,7 +10,7 @@ from collections.abc import Iterable
 from datetime import datetime, timezone
 
 # Campos escalares da listagem; a API exige $select e não lista ações.
-LIST_SELECT = ",".join([
+LIST_SELECT = ",".join([  # noqa: FLY002 (um campo por item fica mais legível)
     "id", "protocol", "subject", "status", "baseStatus", "justification", "category", "urgency",
     "serviceFirstLevelId", "serviceFull", "ownerTeam", "createdDate", "lastUpdate",
 ])

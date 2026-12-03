@@ -32,9 +32,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-from fake_movidesk import FakeMovidesk  # noqa: E402
-from tasks import TASKS, TOOL, Run, Task  # noqa: E402
-from tasks_heldout import HELDOUT  # noqa: E402
+from fake_movidesk import FakeMovidesk
+from tasks import TASKS, TOOL, Run, Task
+from tasks_heldout import HELDOUT
 
 SETS = {"main": TASKS, "heldout": HELDOUT, "all": TASKS + HELDOUT}
 
@@ -62,7 +62,7 @@ def claude_turn(model: str, prompt: str, cfg_path: str, cwd: str, session: str |
     if session:
         cmd += ["--resume", session]
     try:
-        proc = subprocess.run(cmd, cwd=cwd, input=prompt, capture_output=True, text=True,
+        proc = subprocess.run(cmd, cwd=cwd, input=prompt, capture_output=True, text=True, check=False,
                               encoding="utf-8", timeout=TIMEOUT_S)
         lines, err = proc.stdout.splitlines(), proc.stderr[-2000:]
     except subprocess.TimeoutExpired:
@@ -130,7 +130,7 @@ def run_task(model_key: str, task: Task, run_idx: int, out_dir: Path) -> dict:
         for name, fn in task.checks:
             try:
                 ok = bool(fn(run))
-            except Exception as exc:  # verificação quebrada conta como falha, com o motivo
+            except Exception as exc:  # noqa: BLE001  # verificação quebrada conta como falha, com o motivo
                 ok, name = False, f"{name} (erro na verificação: {exc})"
             results.append({"check": name, "pass": ok})
     finally:
@@ -204,7 +204,7 @@ def main() -> int:
           f"{sum(r['tool_calls'] for r in records) / n:.1f} tools, {sum(r['tool_errors'] for r in records) / n:.1f} erros, "
           f"{sum(r['tokens']['output_tokens'] for r in records) / n:.0f} tokens de saída, "
           f"{sum(r['duration_s'] for r in records) / n:.0f}s · custo US${total_cost:.2f}")
-    return 0
+    return 0 if passed == total else 1
 
 
 if __name__ == "__main__":

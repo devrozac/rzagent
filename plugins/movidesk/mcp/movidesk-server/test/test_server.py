@@ -4,12 +4,11 @@ from __future__ import annotations
 
 import httpx
 import pytest
+from conftest import make_ticket
 
 from movidesk_server import server as srv
 from movidesk_server.clients.movidesk import MovideskClient, RateLimiter
 from movidesk_server.tools import Runtime
-
-from conftest import make_ticket
 
 pytestmark = pytest.mark.anyio
 

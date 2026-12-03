@@ -80,7 +80,7 @@ def _status_changes(ticket: dict[str, Any], status: str | None, justification: s
     body["status"] = status
     if justification is not None:
         body["justification"] = justification
-    fmt = lambda s, j: f"{s} / {j}" if j else s  # noqa: E731
+    fmt = lambda s, j: f"{s} / {j}" if j else s
     changes.append(Change(field="status", before=fmt(*before), after=fmt(*after)))
     if status == "Resolvido":
         warnings.append(RESOLVED_WARNING)
