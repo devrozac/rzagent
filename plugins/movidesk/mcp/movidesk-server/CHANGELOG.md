@@ -4,6 +4,12 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-04
+
+### Fixed
+
+- `find_person_by_email` pedia `$expand=emails,teams`, e a API recusa (`teams` não é propriedade de navegação, V6). Quebrava a `movidesk_ticket_add_action` já no `dry_run`, a busca com `owner` e a troca de responsável. Agora `teams` vai no `$select`.
+
 ## [0.1.0] - 2026-12-02
 
 ### Added

@@ -2,7 +2,7 @@
 
 Consulta, tria e atualiza chamados do Movidesk da TI da ROZAC sem sair do Claude Code, e transforma chamados em trabalho de desenvolvimento.
 
-Versão 0.1.0. Mudanças no [CHANGELOG](CHANGELOG.md).
+Versão 0.1.1. Mudanças no [CHANGELOG](CHANGELOG.md).
 
 ## Artefatos incluídos
 

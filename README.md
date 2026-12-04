@@ -16,7 +16,7 @@ Marketplace de plugins de agentes da TI da ROZAC para o Claude Code.
 
 | Plugin | Versão | O que faz |
 |---|---|---|
-| [`movidesk`](plugins/movidesk/) | 0.1.0 | Consulta, tria e atualiza chamados do Movidesk sem sair do Claude Code |
+| [`movidesk`](plugins/movidesk/) | 0.1.1 | Consulta, tria e atualiza chamados do Movidesk sem sair do Claude Code |
 
 ## Como os plugins são criados
 

@@ -1,6 +1,6 @@
 {
   "name": "movidesk",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Consulta, tria e atualiza chamados do Movidesk da ROZAC sem sair do Claude Code, e transforma chamados em trabalho de desenvolvimento.",
   "author": {
     "name": "Leonardo Belloni"

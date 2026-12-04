@@ -1,6 +1,6 @@
 [project]
 name = "movidesk-server"
-version = "0.1.0"
+version = "0.1.1"
 description = "MCP server do Movidesk da ROZAC: ler, buscar e atualizar chamados."
 requires-python = ">=3.10"
 license = "LicenseRef-UNLICENSED"

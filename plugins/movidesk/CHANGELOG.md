@@ -6,6 +6,8 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-04
+
 ### Added
 
 - CI no GitHub Actions, sem gastar token: validação do marketplace e do plugin, versões iguais em todos os arquivos (`scripts/check_versions.py`), entrada no CHANGELOG (`scripts/check_changelog.py`), gitleaks, e `ruff`, `pytest` e o smoke do servidor no Python 3.10.
