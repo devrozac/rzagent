@@ -6,6 +6,10 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Unreleased]
 
+### Added
+
+- Hook `PreToolUse` (`hooks/guard_plugin_files.py`) que bloqueia editar os arquivos instalados dos plugins rzagent (cache e clone do marketplace), por Edit/Write/NotebookEdit ou por comando Bash/PowerShell que cite esses caminhos. Quando uma tool dava erro, o Claude de quem usa o plugin editava o servidor instalado e pedia `/reload-plugins`; agora ele recebe a orientação de relatar o erro e avisar o mantenedor. Ler pela tool Read continua livre.
+
 ### Fixed
 
 - Cancelar com o motivo no campo `justification` ("Todos os chamados tratam do mesmo assunto.") passava no `dry_run` e a API recusava ao aplicar com "There is no match for the Reason value entered". Agora `movidesk_ticket_update` e `movidesk_ticket_add_action` recusam já no `dry_run` justificativa fora de `Aguardando` ou fora do formato `Aguardando – <motivo>`, e indicam pôr o motivo no texto da ação. Justificativa vazia conta como ausente. A referência `status.md` e a descrição do campo dizem que `Cancelado` e `Resolvido` vão sem justificativa (os cancelados da conta têm todos justificativa vazia).

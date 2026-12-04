@@ -55,6 +55,10 @@ Para não aprovar a leitura a cada vez, adicione esta regra em `~/.claude/settin
 
 A regra só libera **leitura** dos arquivos do plugin. Ela vale para qualquer versão; as escritas no Movidesk continuam pedindo permissão.
 
+### Arquivos do plugin são somente leitura
+
+O plugin traz um hook que bloqueia editar os arquivos instalados dos plugins rzagent (`~/.claude/plugins/cache/rzagent/` e `~/.claude/plugins/marketplaces/rzagent/`), pela edição de arquivo ou por comando no terminal. Correção local some na próxima atualização e esconde o problema: se uma tool der erro, o Claude mostra a mensagem e sugere abrir uma [issue](https://github.com/devrozac/rzagent/issues). Ler os arquivos continua livre. O hook roda com o `uv` a cada edição ou comando, e custa cerca de 0,1 s.
+
 ### Plugins antigos de Movidesk
 
 Se você usou o `devrzc-movidesk` (marketplace `devrzc-plugins`) ou outra skill de Movidesk, desative antes: nos testes, a skill antiga disparou no lugar da `handling-movidesk-tickets` e chegou a ser carregada junto com ela, com regras diferentes.

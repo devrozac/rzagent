@@ -1,0 +1,18 @@
+{
+  "description": "Impede editar os arquivos instalados dos plugins rzagent (cache e clone do marketplace).",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit|Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "uv",
+            "args": ["run", "--quiet", "--no-project", "python", "${CLAUDE_PLUGIN_ROOT}/hooks/guard_plugin_files.py"],
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}
