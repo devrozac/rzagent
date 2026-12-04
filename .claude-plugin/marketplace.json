@@ -9,7 +9,7 @@
       "name": "movidesk",
       "source": "./plugins/movidesk",
       "description": "Consulta, tria e atualiza chamados do Movidesk da ROZAC sem sair do Claude Code.",
-      "version": "0.1.1"
+      "version": "0.1.2"
     }
   ]
 }

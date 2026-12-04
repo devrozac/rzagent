@@ -7,7 +7,7 @@ allowed-tools:
   - mcp__plugin_movidesk_movidesk__movidesk_ticket_get
   - Read(${CLAUDE_PLUGIN_ROOT}/skills/**)
 metadata:
-  version: 0.1.1
+  version: 0.1.2
 ---
 
 # Chamado para especificação de dev

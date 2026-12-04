@@ -6,6 +6,8 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-04
+
 ### Added
 
 - Hook `PreToolUse` (`hooks/guard_plugin_files.py`) que bloqueia editar os arquivos instalados dos plugins rzagent (cache e clone do marketplace), por Edit/Write/NotebookEdit ou por comando Bash/PowerShell que cite esses caminhos. Quando uma tool dava erro, o Claude de quem usa o plugin editava o servidor instalado e pedia `/reload-plugins`; agora ele recebe a orientação de relatar o erro e avisar o mantenedor. Ler pela tool Read continua livre.

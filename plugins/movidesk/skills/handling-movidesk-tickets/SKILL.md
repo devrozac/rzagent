@@ -3,7 +3,7 @@ name: handling-movidesk-tickets
 description: "Conhece o processo de atendimento da TI da ROZAC no Movidesk e o uso das tools do MCP movidesk. Traz a grafia exata e o significado dos status e justificativas (BACKLOG, Aguardando – Retorno do cliente 1/2, Retorno da TOTVS, Resolvido, Fechado), o catálogo de serviços Suporte TI - ROZAC (Sistemas/Protheus, Suporte Geral, Infraestrutura, Portal, IA), categorias, urgências e equipes. Use quando o dev falar de chamados, tickets, backlog, painéis ou pendências com a TOTVS, mesmo sem citar o Movidesk; ao classificar ou mudar o status de um chamado; ao buscar chamados com as tools movidesk_ticket_*; ou ao redigir uma ação pública que depende do processo. Não ensina a escrever especificação de dev nem conhece outros service desks (Jira, GLPI)."
 license: UNLICENSED
 metadata:
-  version: 0.1.1
+  version: 0.1.2
 ---
 
 # Chamados do Movidesk da ROZAC
