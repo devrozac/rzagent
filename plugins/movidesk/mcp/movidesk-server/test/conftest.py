@@ -97,8 +97,18 @@ def directory_api(api):
         if "id" in params:
             found = {p["id"]: p for p in (ME, INFRA_AGENT)}.get(params["id"])
             return httpx.Response(200, json=found) if found else httpx.Response(404)
+        # Como a API real: `teams` não é navegação, então $expand=teams dá 400 e a lista só vem se estiver no $select.
+        expand = [e.strip() for e in params.get("$expand", "").split(",") if e.strip()]
+        if "teams" in expand:
+            return httpx.Response(400, json={"message": "Property 'teams' on type 'PersonApiDto' is not a "
+                                             "navigation property or complex property."})
+        select = {s.strip() for s in params.get("$select", "").split(",") if s.strip()}
         flt = params.get("$filter", "")
-        return httpx.Response(200, json=[p for p in (ME, INFRA_AGENT) if p["emails"][0]["email"] in flt])
+        found = [copy.deepcopy(p) for p in (ME, INFRA_AGENT) if p["emails"][0]["email"] in flt]
+        for p in found:
+            if select and "teams" not in select:
+                p.pop("teams", None)
+        return httpx.Response(200, json=found)
 
     api.get("/persons").mock(side_effect=persons)
     return api

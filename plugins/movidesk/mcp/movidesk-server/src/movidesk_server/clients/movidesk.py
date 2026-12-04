@@ -141,9 +141,10 @@ class MovideskClient:
     async def find_person_by_email(self, email: str) -> dict[str, Any] | None:
         escaped = email.replace("'", "''")
         data = await self._request("GET", "persons", {
-            "$select": "id,businessName,profileType",
+            # `teams` é lista de nomes (escalar), não navegação: vai no $select. Com $expand a API devolve 400.
+            "$select": "id,businessName,profileType,teams",
             "$filter": f"emails/any(e: e/email eq '{escaped}')",
-            "$expand": "emails,teams",
+            "$expand": "emails",
         })
         return data[0] if isinstance(data, list) and data else None
 

@@ -17,6 +17,10 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 - `smoke_stdio.py` sai com código 1 se a chamada não voltar como erro `TOKEN_MISSING`, e `run_agent_evals.py` sai com 1 se alguma verificação falhar. Antes, os dois sempre saíam com 0, e o CI não perceberia uma falha.
 - README: "Como contribuir" mostra o que o CI confere e como rodar as evals e o release pelo GitHub.
 
+### Fixed
+
+- Busca de pessoa por e-mail (`/persons`) pedia `$expand=emails,teams`, e a API recusa com `API_REJECTED`, porque `teams` não é propriedade de navegação (V6). Com isso falhavam a `movidesk_ticket_add_action` (já no `dry_run`, ao resolver o autor), a busca com `owner` e a troca de responsável na `movidesk_ticket_update`. Agora `teams` vai no `$select`. O mock de `/persons` nos testes recusa `$expand=teams` como a API.
+
 ## [0.1.0] - 2026-12-02
 
 Primeira versão: MCP server `movidesk`, skill de conhecimento `handling-movidesk-tickets` e os workflows `/movidesk:triage-ticket` e `/movidesk:ticket-to-dev`, publicados no marketplace `rzagent`.
