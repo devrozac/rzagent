@@ -91,6 +91,33 @@ async def test_status_with_justification_shape_is_rejected_in_dry_run(rt, api, s
     assert not patch.called
 
 
+@pytest.mark.parametrize(("status", "justification"), [
+    ("Cancelado", "Todos os chamados tratam do mesmo assunto."),   # o caso real: motivo no campo errado
+    ("Resolvido", "Aguardando – Retorno do cliente 1"),            # justificativa de Aguardando em outro status
+    ("Aguardando", "esperando o usuário responder"),               # texto livre em vez do nome da lista
+])
+async def test_invalid_justification_is_rejected_in_dry_run(rt, api, status, justification):
+    api.get("/tickets").respond(json=make_ticket())
+    patch = api.patch("/tickets").respond(200)
+    for call in (lambda: write.ticket_update(rt, ticket_number=4821, status=status, justification=justification),
+                 lambda: write.ticket_add_action(rt, ticket_number=4821, type="internal", text="Duplicado.",
+                                                 status=status, justification=justification)):
+        with pytest.raises(MovideskError) as exc:
+            await call()
+        assert exc.value.code == "INVALID_INPUT" and "movidesk_ticket_add_action" in str(exc.value)
+    assert not patch.called
+
+
+async def test_cancel_without_justification_sends_only_status(rt, api):
+    api.get("/tickets").respond(json=make_ticket(status="Novo"))
+    patch = api.patch("/tickets").respond(200)
+    dry = await write.ticket_update(rt, ticket_number=4821, status="Cancelado", justification="  ")  # vazio = sem
+    assert [(c.before, c.after) for c in dry.changes] == [("Novo", "Cancelado")]
+    await write.ticket_update(rt, ticket_number=4821, status="Cancelado", dry_run=False,
+                              expected_last_update=dry.expected_last_update)
+    assert patch_body(patch) == {"status": "Cancelado"}
+
+
 async def test_update_resolvido_warns(rt, api):
     api.get("/tickets").respond(json=make_ticket())
     out = await write.ticket_update(rt, ticket_number=4821, status="Resolvido")

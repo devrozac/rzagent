@@ -28,7 +28,7 @@ Relatórios e filtros agrupam pelo status base; o agente vê o nome do status.
 | Cancelado | `Cancelado` | O agente cancelou |
 | Fechado | `Fechado` | Encerramento definitivo, normalmente automático |
 
-`Resolvido`, `Cancelado` e `Fechado` aparecem em "Encerrar o ticket com o status", não no dropdown principal. `Concluído` e `Não concluído` aparecem no filtro de busca da tela, mas **não são status**: são agrupadores, e filtrar por eles na API não traz nada.
+`Resolvido`, `Cancelado` e `Fechado` aparecem em "Encerrar o ticket com o status", não no dropdown principal. `Cancelado` e `Resolvido` vão **sem justificativa**: o campo só aceita nomes da lista, e a lista só tem as de `Aguardando`. O motivo (duplicado, aberto por engano, resolvido em outro chamado) vai no texto de uma ação, com `movidesk:movidesk_ticket_add_action` e o status na mesma chamada. `Concluído` e `Não concluído` aparecem no filtro de busca da tela, mas **não são status**: são agrupadores, e filtrar por eles na API não traz nada.
 
 `Impressoras`, `Telefonia` e `Compras` também existem como serviço. Para classificar um chamado, use o serviço, não o status, porque o status muda durante o atendimento e o serviço não.
 

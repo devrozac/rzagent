@@ -4,6 +4,10 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Unreleased]
 
+### Fixed
+
+- `update` e `add_action` recusam com `INVALID_INPUT`, já no `dry_run`, justificativa fora de `Aguardando` ou fora do formato `Aguardando – <motivo>`, e indicam pôr o motivo no texto da ação. Antes, o motivo de um cancelamento em texto livre passava no `dry_run` e a API recusava ao aplicar ("There is no match for the Reason value entered"). Justificativa vazia conta como ausente, e a descrição do campo diz que `Cancelado` e `Resolvido` vão sem justificativa.
+
 ## [0.1.1] - 2026-12-04
 
 ### Fixed

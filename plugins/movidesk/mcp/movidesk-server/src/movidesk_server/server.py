@@ -162,6 +162,8 @@ async def movidesk_ticket_search(
 
 DryRun = Annotated[bool, Field(description="true (padrão) devolve o diff sem aplicar. Aplique só depois do ok do dev.")]
 Expected = Annotated[str | None, Field(description="Obrigatório com dry_run: false; vem da resposta do dry_run.")]
+JUSTIFICATION_DOC = ("Só com status `Aguardando`, e só um nome da lista, ex.: `Aguardando – Retorno do cliente 1`. "
+                     "`Cancelado` e `Resolvido` vão sem justificativa: o motivo vai no texto da ação.")
 
 
 @server.tool(
@@ -178,7 +180,7 @@ Expected = Annotated[str | None, Field(description="Obrigatório com dry_run: fa
 async def movidesk_ticket_update(
     ticket_number: Annotated[int, Field(ge=1)],
     status: Annotated[str | None, Field(description="Grafia exata. Se o status exige justificativa, mande justification junto.")] = None,
-    justification: Annotated[str | None, Field(description="Só junto com status.")] = None,
+    justification: Annotated[str | None, Field(description=JUSTIFICATION_DOC)] = None,
     service_path: Annotated[str | None, Field(description="Caminho completo de um item selecionável do catálogo.")] = None,
     category: str | None = None,
     urgency: str | None = None,
@@ -210,7 +212,7 @@ async def movidesk_ticket_add_action(
     type: Annotated[Literal["internal", "public"], Field(description="internal: o solicitante não vê. public: vai por e-mail ao solicitante.")],
     text: Annotated[str, Field(min_length=1, max_length=10000, description="Texto puro; quebras de linha são preservadas.")],
     status: Annotated[str | None, Field(description="Opcional; grafia exata.")] = None,
-    justification: Annotated[str | None, Field(description="Só junto com status.")] = None,
+    justification: Annotated[str | None, Field(description=JUSTIFICATION_DOC)] = None,
     dry_run: DryRun = True,
     expected_last_update: Expected = None,
 ) -> Annotated[CallToolResult, WriteOut]:

@@ -6,6 +6,10 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Unreleased]
 
+### Fixed
+
+- Cancelar com o motivo no campo `justification` ("Todos os chamados tratam do mesmo assunto.") passava no `dry_run` e a API recusava ao aplicar com "There is no match for the Reason value entered". Agora `movidesk_ticket_update` e `movidesk_ticket_add_action` recusam já no `dry_run` justificativa fora de `Aguardando` ou fora do formato `Aguardando – <motivo>`, e indicam pôr o motivo no texto da ação. Justificativa vazia conta como ausente. A referência `status.md` e a descrição do campo dizem que `Cancelado` e `Resolvido` vão sem justificativa (os cancelados da conta têm todos justificativa vazia).
+
 ## [0.1.1] - 2026-12-04
 
 ### Added

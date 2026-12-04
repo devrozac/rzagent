@@ -62,6 +62,8 @@ def _looks_like_justification(status: str) -> bool:
 
 def _status_changes(ticket: dict[str, Any], status: str | None, justification: str | None,
                     body: dict[str, Any], changes: list[Change], unchanged: list[str], warnings: list[str]) -> None:
+    if justification is not None and not justification.strip():
+        justification = None
     if justification is not None and status is None:
         raise invalid_input("`justification` só vai junto com `status` (a API exige os dois juntos).",
                             example='status: "Aguardando", justification: "Aguardando – Retorno do cliente 1"')
@@ -72,6 +74,16 @@ def _status_changes(ticket: dict[str, Any], status: str | None, justification: s
         raise invalid_input(f"`{status}` é uma justificativa, não um status.",
                             "Mande o status e a justificativa em campos separados.",
                             example=f'status: "Aguardando", justification: "{status}"')
+    if justification is not None and (status != "Aguardando" or not _looks_like_justification(justification)):
+        # Sem isto, o motivo em texto livre ("chamado duplicado") passava no dry_run e a API recusava ao aplicar
+        # com "There is no match for the Reason value entered". Cancelado e Resolvido não têm justificativa.
+        example = ('status: "Aguardando", justification: "Aguardando – Retorno do cliente 1"' if status == "Aguardando"
+                   else f'status: "{status}" sem justification, e o motivo no text de movidesk_ticket_add_action')
+        raise invalid_input(f"`{justification}` não é justificativa de `{status}`. Só `Aguardando` tem justificativa, "
+                            "e ela é um nome da lista do Movidesk (`Aguardando – <motivo>`), não texto livre.",
+                            "Tire a justification. Para registrar o motivo (por exemplo, duplicado do chamado X), "
+                            "use movidesk_ticket_add_action com o status e o motivo no texto da ação.",
+                            example=example)
     before = (ticket.get("status"), ticket.get("justification"))
     after = (status, justification)
     if before == after or (before[0] == status and justification is None and not before[1]):
